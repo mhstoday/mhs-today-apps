@@ -27,7 +27,12 @@ data class Snapshot(
     val offline: Boolean = false, // the last try to reach mhstoday.com failed
     val syncing: Boolean = false,
     val options: Options = Options(),
-)
+    val tileFollowsApp: Boolean = true,
+    val ownTileOptions: Options = Options(),
+) {
+    /** What the tile shows: the app's options, or its own when "Same as the app" is off. */
+    val tileOptions: Options get() = if (tileFollowsApp) options else ownTileOptions
+}
 
 /** Simple mode's options that make sense on a watch (the rest are for classroom screens). */
 data class Options(
@@ -68,7 +73,9 @@ class Repo private constructor(private val context: Context) {
             signInEnded = prefs.getBoolean(KEY_ENDED, false),
             lastSync = prefs.getLong(KEY_SYNCED, 0),
             offline = prefs.getBoolean(KEY_OFFLINE, false),
-            options = readOptions(),
+            options = readOptions("opt."),
+            tileFollowsApp = prefs.getBoolean(KEY_TILE_FOLLOWS, true),
+            ownTileOptions = readOptions("tile."),
         )
     }
 
@@ -159,27 +166,45 @@ class Repo private constructor(private val context: Context) {
         classesFile.delete()
     }
 
-    private fun readOptions(): Options {
+    private fun readOptions(prefix: String): Options {
         val d = Options()
         return Options(
-            next = prefs.getBoolean("opt.next", d.next),
-            schedule = prefs.getBoolean("opt.schedule", d.schedule),
-            date = prefs.getBoolean("opt.date", d.date),
-            seconds = prefs.getBoolean("opt.seconds", d.seconds),
-            h24 = prefs.getBoolean("opt.h24", d.h24),
-            minutes = prefs.getBoolean("opt.minutes", d.minutes),
-            theme = prefs.getString("opt.theme", d.theme) ?: d.theme,
-            accent = prefs.getString("opt.accent", d.accent) ?: d.accent,
+            next = prefs.getBoolean("${prefix}next", d.next),
+            schedule = prefs.getBoolean("${prefix}schedule", d.schedule),
+            date = prefs.getBoolean("${prefix}date", d.date),
+            seconds = prefs.getBoolean("${prefix}seconds", d.seconds),
+            h24 = prefs.getBoolean("${prefix}h24", d.h24),
+            minutes = prefs.getBoolean("${prefix}minutes", d.minutes),
+            theme = prefs.getString("${prefix}theme", d.theme) ?: d.theme,
+            accent = prefs.getString("${prefix}accent", d.accent) ?: d.accent,
         )
     }
 
-    fun setOptions(o: Options) {
+    private fun writeOptions(prefix: String, o: Options) {
         prefs.edit()
-            .putBoolean("opt.next", o.next).putBoolean("opt.schedule", o.schedule).putBoolean("opt.date", o.date)
-            .putBoolean("opt.seconds", o.seconds).putBoolean("opt.h24", o.h24).putBoolean("opt.minutes", o.minutes)
-            .putString("opt.theme", o.theme).putString("opt.accent", o.accent)
+            .putBoolean("${prefix}next", o.next).putBoolean("${prefix}schedule", o.schedule).putBoolean("${prefix}date", o.date)
+            .putBoolean("${prefix}seconds", o.seconds).putBoolean("${prefix}h24", o.h24).putBoolean("${prefix}minutes", o.minutes)
+            .putString("${prefix}theme", o.theme).putString("${prefix}accent", o.accent)
             .apply()
+    }
+
+    fun setOptions(o: Options) {
+        writeOptions("opt.", o)
         _state.value = _state.value.copy(options = o)
+    }
+
+    /** The tile's own options; it uses them once "Same as the app" is off. */
+    fun setTileOptions(o: Options) {
+        writeOptions("tile.", o)
+        _state.value = _state.value.copy(ownTileOptions = o)
+    }
+
+    /** Turning "Same as the app" off starts the tile's own options from the app's, so nothing jumps. */
+    fun setTileFollowsApp(follow: Boolean) {
+        val cur = _state.value
+        val edit = prefs.edit().putBoolean(KEY_TILE_FOLLOWS, follow)
+        if (!follow && !prefs.contains("tile.next")) { edit.apply(); setTileOptions(cur.options) } else edit.apply()
+        _state.value = _state.value.copy(tileFollowsApp = follow)
     }
 
     companion object {
@@ -189,6 +214,7 @@ class Repo private constructor(private val context: Context) {
         private const val KEY_OFFSET = "offset"
         private const val KEY_SYNCED = "synced"
         private const val KEY_OFFLINE = "offline"
+        private const val KEY_TILE_FOLLOWS = "tile.followsApp"
 
         @Volatile private var instance: Repo? = null
         fun get(context: Context): Repo = instance ?: synchronized(this) {

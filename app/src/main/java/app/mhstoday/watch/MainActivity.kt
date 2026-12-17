@@ -1,9 +1,12 @@
 package app.mhstoday.watch
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -17,11 +20,21 @@ import app.mhstoday.watch.data.Repo
 import app.mhstoday.watch.ui.AccountScreen
 import app.mhstoday.watch.ui.OptionsScreen
 import app.mhstoday.watch.ui.SimpleScreen
+import app.mhstoday.watch.ui.TileOptionsScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    // the screen to open (the tile's Options button), from the starting intent or a later one
+    private val requested = mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        requested.value = intent.getStringExtra(EXTRA_SCREEN)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) requested.value = intent?.getStringExtra(EXTRA_SCREEN)
         val repo = Repo.get(this)
         setContent {
             val snap by repo.state.collectAsStateWithLifecycle()
@@ -33,17 +46,40 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 AppScaffold {
                     val nav = rememberSwipeDismissableNavController()
+                    val screen by requested
+                    LaunchedEffect(screen) {
+                        if (screen == SCREEN_TILE_OPTIONS) {
+                            nav.navigate("tile-options") { popUpTo("simple") }
+                            requested.value = null
+                        }
+                    }
                     SwipeDismissableNavHost(navController = nav, startDestination = "simple") {
                         composable("simple") {
                             SimpleScreen(snap, onOptions = { nav.navigate("options") }, onAccount = { nav.navigate("account") })
                         }
                         composable("options") {
-                            OptionsScreen(snap.options) { repo.setOptions(it); SimpleTileService.refresh(this@MainActivity) }
+                            OptionsScreen(
+                                snap.options, snap.tileFollowsApp,
+                                onChange = { repo.setOptions(it); SimpleTileService.refresh(this@MainActivity) },
+                                onTileOptions = { nav.navigate("tile-options") },
+                            )
+                        }
+                        composable("tile-options") {
+                            TileOptionsScreen(
+                                snap.ownTileOptions, snap.tileFollowsApp,
+                                onFollow = { repo.setTileFollowsApp(it); SimpleTileService.refresh(this@MainActivity) },
+                                onChange = { repo.setTileOptions(it); SimpleTileService.refresh(this@MainActivity) },
+                            )
                         }
                         composable("account") { AccountScreen(snap, repo) }
                     }
                 }
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_SCREEN = "screen"
+        const val SCREEN_TILE_OPTIONS = "tile-options"
     }
 }

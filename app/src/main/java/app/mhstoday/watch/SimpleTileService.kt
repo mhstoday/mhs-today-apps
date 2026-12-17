@@ -49,7 +49,7 @@ class SimpleTileService : TileService() {
         val timeline = TimelineBuilders.Timeline.Builder()
         val day = DayTimeline.today(snap)
         var freshness = 60 * 60_000L
-        val o = snap.options
+        val o = snap.tileOptions
         if (day == null) {
             timeline.addTimelineEntry(entry(null, null, frame(o, listOf(
                 text("MHS Today", 16f, accentArgb(o.accent), bold = true),
@@ -88,6 +88,7 @@ class SimpleTileService : TileService() {
         lines += text(st.title, 15f, accent, bold = true, maxLines = 2)
         if (st.left != null && e.untilMs != null) lines += countdown(st, e.untilMs, o)
         if (st.next != null && (o.next || !st.day.schoolDay)) lines += text(st.next, 11f, WHITE_DIM, maxLines = 2)
+        lines += optionsButton(accent)
         return frame(o, lines)
     }
 
@@ -140,18 +141,35 @@ class SimpleTileService : TileService() {
         return dynamicText(fallback, dyn, widest, 17f, WHITE, bold = true)
     }
 
+    /** Tiles have no edit button on Wear OS, so the tile carries its own: it opens the app's Options. */
+    private fun optionsButton(accent: Int): LayoutElementBuilders.LayoutElement =
+        LayoutElementBuilders.Box.Builder()
+            .setModifiers(ModifiersBuilders.Modifiers.Builder()
+                .setClickable(launch("options", MainActivity.SCREEN_TILE_OPTIONS))
+                .setPadding(ModifiersBuilders.Padding.Builder().setStart(dp(10f)).setEnd(dp(10f)).setTop(dp(3f)).setBottom(dp(3f)).build())
+                .setBorder(ModifiersBuilders.Border.Builder().setWidth(dp(1f)).setColor(argb(accent and 0x00FFFFFF or 0x99000000.toInt())).build())
+                .setBackground(ModifiersBuilders.Background.Builder().setColor(argb(0x00000000))
+                    .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(12f)).build()).build())
+                .build())
+            .addContent(text("Options", 11f, accent, bold = true))
+            .build()
+
+    private fun launch(id: String, screen: String?): ModifiersBuilders.Clickable {
+        val activity = ActionBuilders.AndroidActivity.Builder().setPackageName(packageName).setClassName(MainActivity::class.java.name)
+        if (screen != null) activity.addKeyToExtraMapping(MainActivity.EXTRA_SCREEN, ActionBuilders.AndroidStringExtra.Builder().setValue(screen).build())
+        return ModifiersBuilders.Clickable.Builder()
+            .setId(id)
+            .setOnClick(ActionBuilders.LaunchAction.Builder().setAndroidActivity(activity.build()).build())
+            .build()
+    }
+
     private fun frame(o: Options, lines: List<LayoutElementBuilders.LayoutElement>): LayoutElementBuilders.LayoutElement {
         val col = LayoutElementBuilders.Column.Builder().setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
         lines.forEachIndexed { i, l ->
             if (i > 0) col.addContent(LayoutElementBuilders.Spacer.Builder().setHeight(dp(2f)).build())
             col.addContent(l)
         }
-        val open = ModifiersBuilders.Clickable.Builder()
-            .setId("open")
-            .setOnClick(ActionBuilders.LaunchAction.Builder().setAndroidActivity(
-                ActionBuilders.AndroidActivity.Builder().setPackageName(packageName).setClassName(MainActivity::class.java.name).build(),
-            ).build())
-            .build()
+        val open = launch("open", null)
         return LayoutElementBuilders.Box.Builder()
             .setWidth(expand()).setHeight(expand())
             .setModifiers(ModifiersBuilders.Modifiers.Builder()
