@@ -13,8 +13,8 @@ android {
         applicationId = "app.mhstoday.watch"
         minSdk = 30 // Wear OS 3: every Pixel Watch
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
     }
 
     signingConfigs {

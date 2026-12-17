@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHS Today</string>
-    <string name="tile_description">The block you\'re in, when it ends and what\'s next</string>
+    <string name="tile_description">A live clock, the block you\'re in, a countdown and what\'s next</string>
 </resources>
