@@ -1,0 +1,159 @@
+package app.mhstoday.watch.logic
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.roundToLong
+
+// A port of the state() and paintSchedule() parts of MHS Today's public/js/pages/simple.js: the
+// block you're in, the time left and what's next, worked out on the watch from the saved calendar
+// and your classes, so it keeps going with no connection.
+
+/** The date and minutes since midnight (with fractions) in the school's time zone. */
+data class SchoolNow(val date: LocalDate, val minutes: Double)
+
+data class ScheduleRow(
+    val start: String,
+    val end: String,
+    val name: String,
+    val note: String?,
+    val lunch: String?, // "A" | "B" | "C" for a lunch row
+    val block: String?, // the color block (or "advisory") the row's class is in
+    val now: Boolean,
+    val done: Boolean,
+)
+
+data class SimpleState(
+    val now: SchoolNow,
+    val day: DayInfo,
+    val title: String,
+    val left: Double?, // minutes
+    val leftLabel: String,
+    val next: String?,
+    val current: Period?,
+    val block: String?, // the color of the class you're in, for the accent dot
+    val schedule: List<ScheduleRow>,
+    val scheduleName: String,
+)
+
+class SimpleMode(
+    private val calendar: SchoolCalendar,
+    private val classes: Map<String, SchoolClass>,
+    private val h24: Boolean = false,
+) {
+    private val bell = Bell(calendar)
+
+    fun fmtTime(hhmm: String): String = if (h24) hhmm.replace(Regex("^0(?=\\d:)"), "") else Bell.formatTime(hhmm)
+
+    private fun periodName(day: DayInfo, p: Period): String {
+        val c = Bell.classFor(classes, day.dayLetter, p)
+        if (Bell.outOfSchool(c)) return "${p.label} – out of school"
+        return if (c != null && !(p.advisory && c.name == "Advisory")) "${p.label} – ${c.name}" else p.label
+    }
+
+    private fun noSchoolText(d: DayInfo) =
+        (if (d.reason == "weekend") "Weekend" else "No school") + (if (d.label.isNotEmpty()) " – ${d.label}" else "")
+
+    fun state(now: SchoolNow): SimpleState {
+        val day = calendar.dayInfo(now.date)
+        if (!day.schoolDay) {
+            return SimpleState(now, day, noSchoolText(day), null, "left", nextSchoolDayText(day), null, null, emptyList(), "")
+        }
+        val cur = bell.getCurrentPeriod(day.scheduleType, now.minutes)
+        val lunch = if (cur is Current.InClass && bell.isLunchPeriod(day.scheduleType, cur.period)) Bell.lunchFor(classes, day.dayLetter) else null
+        val eating = lunch?.let { bell.atLunch(day.scheduleType, it, now.minutes) }
+        var title: String
+        var left: Double? = null
+        var leftLabel = "left"
+        when {
+            eating != null -> { title = "$lunch Lunch"; left = eating }
+            cur is Current.InClass -> { title = periodName(day, cur.period); left = cur.minutesLeft }
+            cur is Current.Passing -> { title = "Passing period"; left = cur.minutesUntil; leftLabel = "until the bell" }
+            cur is Current.BeforeSchool -> { title = "Before school"; left = cur.minutesUntil; leftLabel = "until school starts" }
+            else -> title = "School's out"
+        }
+        val current = (cur as? Current.InClass)?.period
+        val next: Period? = when (cur) {
+            is Current.InClass -> cur.next
+            is Current.Passing -> cur.next
+            is Current.BeforeSchool -> cur.next
+            Current.AfterSchool -> null
+        }
+        val nextText = when {
+            // at lunch in the middle of the block (A or B lunch): back to the same class first
+            eating != null && cur is Current.InClass && eating < cur.minutesLeft ->
+                "Then: back to ${periodName(day, cur.period)} until ${fmtTime(cur.period.end)}"
+            next != null -> "Next: ${periodName(day, next)} at ${fmtTime(next.start)}"
+            cur is Current.InClass -> "Last block of the day"
+            else -> null
+        }
+        val block = if (eating != null) null else Bell.periodBlock(current, day.dayLetter)
+        return SimpleState(now, day, title, left, leftLabel, nextText, current, block, schedule(day, now, current), bell.scheduleName(day.scheduleType))
+    }
+
+    // On a day off the watch says when school is back ("Back Monday · Day C").
+    private fun nextSchoolDayText(day: DayInfo): String? {
+        val back = calendar.nextSchoolDay(day.date) ?: return null
+        val info = calendar.dayInfo(back)
+        val dayName = back.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.US)
+        val whenText = if (back == day.date.plusDays(1)) "tomorrow" else if (back.toEpochDay() - day.date.toEpochDay() < 7) dayName else
+            "$dayName, ${back.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} ${back.dayOfMonth}"
+        return "Back $whenText" + (info.dayLetter?.let { " · Day $it" } ?: "")
+    }
+
+    /** The day's blocks with the current one marked; lunch gets its own row after the hour it's in. */
+    fun schedule(day: DayInfo, now: SchoolNow, current: Period?): List<ScheduleRow> {
+        if (!day.schoolDay) return emptyList()
+        val mine = Bell.lunchFor(classes, day.dayLetter)
+        val mins = floor(now.minutes)
+        val eating = mine != null && bell.atLunch(day.scheduleType, mine, now.minutes) != null
+        val rows = ArrayList<ScheduleRow>()
+        for (p in bell.periods(day.scheduleType)) {
+            val start = Bell.toMinutes(p.start); val end = Bell.toMinutes(p.end)
+            rows += ScheduleRow(
+                start = p.start, end = p.end, name = periodName(day, p),
+                note = p.note?.let { "${it.text} until ${fmtTime(it.end)}" },
+                lunch = null, block = Bell.periodBlock(p, day.dayLetter),
+                now = !eating && current != null && p.start == current.start,
+                done = mins >= end && start < end,
+            )
+            if (bell.isLunchPeriod(day.scheduleType, p)) {
+                for (l in if (mine != null) listOf(mine) else Bell.LUNCH_NAMES) {
+                    val t = bell.lunchTimes(day.scheduleType, l) ?: continue
+                    rows += ScheduleRow(
+                        start = t.start, end = t.end, name = if (mine != null) "$l Lunch" else "$l Lunch · if it's yours",
+                        note = null, lunch = l, block = null,
+                        now = eating && l == mine,
+                        done = mins >= Bell.toMinutes(t.end),
+                    )
+                }
+            }
+        }
+        return rows
+    }
+
+    companion object {
+        /** The school's clock: the time zone from /api/calendar, corrected by the server's clock. */
+        fun schoolNow(tz: String, offsetMs: Long, nowMs: Long = System.currentTimeMillis()): SchoolNow {
+            val zone = try { ZoneId.of(tz) } catch (_: Exception) { ZoneId.of("America/Chicago") }
+            val t = Instant.ofEpochMilli(nowMs + offsetMs).atZone(zone)
+            return SchoolNow(t.toLocalDate(), t.hour * 60 + t.minute + t.second / 60.0) // whole seconds, as on the site
+        }
+
+        /** 50:27, or 1:05:09 */
+        fun countdown(mins: Double): String {
+            val s = max(0L, (mins * 60).roundToLong())
+            val hh = s / 3600; val mm = (s % 3600) / 60; val ss = (s % 60).toString().padStart(2, '0')
+            return if (hh > 0) "$hh:${mm.toString().padStart(2, '0')}:$ss" else "$mm:$ss"
+        }
+
+        /** "51 min", "1 h 5 min": never "0 min" before the bell. */
+        fun minutesText(mins: Double): String {
+            val n = max(1, ceil(mins - 1e-6).toInt())
+            return if (n >= 60) "${n / 60} h ${n % 60} min" else "$n min"
+        }
+    }
+}

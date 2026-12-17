@@ -1,0 +1,198 @@
+package app.mhstoday.watch.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import app.mhstoday.watch.logic.Bell
+import app.mhstoday.watch.logic.SchoolCalendar
+import app.mhstoday.watch.logic.SchoolClass
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+
+/** What Simple mode needs, as last saved on the watch. */
+data class Snapshot(
+    val calendar: SchoolCalendar? = null,
+    val offsetMs: Long = 0,
+    val classes: Map<String, SchoolClass> = emptyMap(),
+    val signedIn: Boolean = false,
+    val userName: String? = null,
+    val signInEnded: Boolean = false, // the session ran out or was signed out elsewhere: sign in again
+    val lastSync: Long = 0,
+    val offline: Boolean = false, // the last try to reach mhstoday.com failed
+    val syncing: Boolean = false,
+    val options: Options = Options(),
+)
+
+/** Simple mode's options that make sense on a watch (the rest are for classroom screens). */
+data class Options(
+    val next: Boolean = true,
+    val schedule: Boolean = true,
+    val date: Boolean = true,
+    val seconds: Boolean = false,
+    val h24: Boolean = false,
+    val minutes: Boolean = false,
+    val theme: String = "black", // black | dark (the site's dark blue)
+    val accent: String = "gold", // gold | blue | green | pink | plain
+)
+
+/**
+ * Keeps the school calendar and your classes on the watch, so Simple mode works with no connection:
+ * the calendar holds every school day of the year, and the day letter and bell schedule are worked
+ * out on the watch. A sync (app opened, every few hours in the background) refreshes the copy.
+ */
+class Repo private constructor(private val context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences("mhs", Context.MODE_PRIVATE)
+    private val calendarFile = File(context.filesDir, "calendar.json")
+    private val classesFile = File(context.filesDir, "classes.json")
+    private val lock = Mutex()
+    private val _state = MutableStateFlow(load())
+    val state: StateFlow<Snapshot> = _state
+
+    private val token: String? get() = prefs.getString(KEY_TOKEN, null)
+
+    private fun load(): Snapshot {
+        val (cal, offset) = readCalendar()
+        val signedIn = token != null
+        return Snapshot(
+            calendar = cal,
+            offsetMs = offset,
+            classes = if (signedIn) readClasses() else emptyMap(),
+            signedIn = signedIn,
+            userName = prefs.getString(KEY_NAME, null),
+            signInEnded = prefs.getBoolean(KEY_ENDED, false),
+            lastSync = prefs.getLong(KEY_SYNCED, 0),
+            offline = prefs.getBoolean(KEY_OFFLINE, false),
+            options = readOptions(),
+        )
+    }
+
+    private fun readCalendar(): Pair<SchoolCalendar?, Long> = try {
+        val d = JSONObject(calendarFile.readText())
+        SchoolCalendar.fromJson(d.optString("tz", "America/Chicago"), d.getJSONObject("calendar")) to prefs.getLong(KEY_OFFSET, 0)
+    } catch (_: Exception) { null to 0L }
+
+    private fun readClasses(): Map<String, SchoolClass> = try {
+        Bell.classesFromJson(JSONObject(classesFile.readText()))
+    } catch (_: Exception) { emptyMap() }
+
+    private fun writeAtomic(f: File, text: String) {
+        val tmp = File(f.parentFile, f.name + ".tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+    }
+
+    /** Fetches the calendar (and your classes when signed in). Keeps the saved copy when offline. */
+    suspend fun sync(): Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            _state.value = _state.value.copy(syncing = true)
+            val ok = try {
+                val started = System.currentTimeMillis()
+                val cal = Api.calendar()
+                val took = System.currentTimeMillis() - started
+                // the server's clock, so the countdown matches the bells (half the round trip for the wait)
+                val offset = cal.optLong("serverTime", started) - (started + took / 2)
+                writeAtomic(calendarFile, cal.toString())
+                prefs.edit().putLong(KEY_OFFSET, offset).apply()
+                token?.let { syncAccount(it) }
+                prefs.edit().putLong(KEY_SYNCED, System.currentTimeMillis()).putBoolean(KEY_OFFLINE, false).apply()
+                true
+            } catch (_: IOException) {
+                prefs.edit().putBoolean(KEY_OFFLINE, true).apply()
+                false
+            } catch (_: Exception) {
+                prefs.edit().putBoolean(KEY_OFFLINE, true).apply()
+                false
+            }
+            _state.value = load().copy(syncing = false)
+            ok
+        }
+    }
+
+    private fun syncAccount(t: String) {
+        val user = Api.me(t).optJSONObject("user")
+        if (user == null) { // the session is over (60 days, or signed out everywhere): back to the school's schedule
+            forget(ended = true)
+            return
+        }
+        prefs.edit().putString(KEY_NAME, displayName(user)).putBoolean(KEY_ENDED, false).apply()
+        // as simple.js does: no classes until the Privacy & Terms are agreed to on the site
+        if (!user.optBoolean("mustAgree", false)) writeAtomic(classesFile, Api.classes(t).toString())
+    }
+
+    private fun displayName(user: JSONObject) =
+        user.optString("displayName").ifEmpty { user.optString("name") }.ifEmpty { "your account" }
+
+    sealed class LinkResult {
+        data class Linked(val name: String) : LinkResult()
+        data class Failed(val message: String) : LinkResult()
+    }
+
+    /** Signs the watch in with a session from the site (checked with /api/me first). */
+    suspend fun link(input: String?): LinkResult = withContext(Dispatchers.IO) {
+        val t = Api.cleanToken(input) ?: return@withContext LinkResult.Failed("That doesn't look like an MHS Today session.")
+        val user = try { Api.me(t).optJSONObject("user") } catch (e: IOException) {
+            return@withContext LinkResult.Failed("Can't reach mhstoday.com: ${e.message}")
+        } ?: return@withContext LinkResult.Failed("mhstoday.com doesn't know that session. Sign in again and copy it once more.")
+        lock.withLock {
+            prefs.edit().putString(KEY_TOKEN, t).putString(KEY_NAME, displayName(user)).putBoolean(KEY_ENDED, false).apply()
+            classesFile.delete()
+        }
+        sync()
+        LinkResult.Linked(displayName(user))
+    }
+
+    /** Signs out: ends the session on the site too (when it can be reached) and forgets your classes. */
+    suspend fun signOut() = withContext(Dispatchers.IO) {
+        token?.let { t -> try { Api.logout(t) } catch (_: Exception) { /* offline: the session runs out by itself */ } }
+        lock.withLock { forget(ended = false) }
+        _state.value = load()
+    }
+
+    private fun forget(ended: Boolean) {
+        prefs.edit().remove(KEY_TOKEN).remove(KEY_NAME).putBoolean(KEY_ENDED, ended).apply()
+        classesFile.delete()
+    }
+
+    private fun readOptions(): Options {
+        val d = Options()
+        return Options(
+            next = prefs.getBoolean("opt.next", d.next),
+            schedule = prefs.getBoolean("opt.schedule", d.schedule),
+            date = prefs.getBoolean("opt.date", d.date),
+            seconds = prefs.getBoolean("opt.seconds", d.seconds),
+            h24 = prefs.getBoolean("opt.h24", d.h24),
+            minutes = prefs.getBoolean("opt.minutes", d.minutes),
+            theme = prefs.getString("opt.theme", d.theme) ?: d.theme,
+            accent = prefs.getString("opt.accent", d.accent) ?: d.accent,
+        )
+    }
+
+    fun setOptions(o: Options) {
+        prefs.edit()
+            .putBoolean("opt.next", o.next).putBoolean("opt.schedule", o.schedule).putBoolean("opt.date", o.date)
+            .putBoolean("opt.seconds", o.seconds).putBoolean("opt.h24", o.h24).putBoolean("opt.minutes", o.minutes)
+            .putString("opt.theme", o.theme).putString("opt.accent", o.accent)
+            .apply()
+        _state.value = _state.value.copy(options = o)
+    }
+
+    companion object {
+        private const val KEY_TOKEN = "token"
+        private const val KEY_NAME = "name"
+        private const val KEY_ENDED = "ended"
+        private const val KEY_OFFSET = "offset"
+        private const val KEY_SYNCED = "synced"
+        private const val KEY_OFFLINE = "offline"
+
+        @Volatile private var instance: Repo? = null
+        fun get(context: Context): Repo = instance ?: synchronized(this) {
+            instance ?: Repo(context.applicationContext).also { instance = it }
+        }
+    }
+}
