@@ -7,7 +7,8 @@ next, with the day's bell schedule below. Also on the watch face:
 - **Complication** (long-press the watch face → Edit → Complications → MHS Today): the block you're in with a
   live countdown. Short ("12m" over "Chemistry"), long ("Hour 3 – Chemistry · 12m left") or a ring that
   empties as the block runs out.
-- **Tile** (swipe from the watch face): the block, when it ends and what's next.
+- **Tile** (swipe from the watch face): a live clock, the block you're in, a live countdown and what's next.
+  It follows the app's Options (date, seconds, 24-hour, minutes only, what's next, color, background).
 
 - **Your classes**: signed in, it shows your own classes and lunch, as the site does. Signed out, the school's bell schedule.
 - **Offline**: the school calendar (every school day, day letter and custom schedule of the year) and your

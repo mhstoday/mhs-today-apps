@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=block">
+<style>
+  html, body { margin: 0; background: transparent; }
+  /* the tile as the watch draws it, in dp (1 CSS px = 1 dp; rendered at 2x like a Pixel Watch 2) */
+  .face { width: 192px; height: 192px; border-radius: 50%; background: #000; box-sizing: border-box; padding: 18px;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+          font-family: Roboto, sans-serif; color: #fff; }
+  .face > div + div { margin-top: 4px; }
+  .date { font-size: 12px; color: rgba(255,255,255,.75); }
+  .title { font-size: 17px; font-weight: 700; color: #ffd84d; line-height: 1.2; }
+  .until { font-size: 14px; }
+  .next { font-size: 12px; color: rgba(255,255,255,.75); line-height: 1.25; }
+</style></head><body>
+<div class="face">
+  <div class="date">Thu, Dec 17 · Day B</div>
+  <div class="title">Hour 3 – Chemistry</div>
+  <div class="until">until 10:51 AM</div>
+  <div class="next">Next: Hour 4 (+ Lunch) – Spanish 2 at 10:56 AM</div>
+</div></body></html>

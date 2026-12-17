@@ -3,6 +3,8 @@ package app.mhstoday.watch.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
@@ -46,6 +48,12 @@ fun OptionsScreen(o: Options, onChange: (Options) -> Unit) {
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     label = { Text("Background") },
                     secondaryLabel = { Text(if (o.theme == "dark") "Dark blue" else "Black") },
+                )
+            }
+            item {
+                Text(
+                    "The tile uses these too (except the schedule, which doesn't fit).",
+                    fontSize = 11.sp, textAlign = TextAlign.Center,
                 )
             }
             item {
