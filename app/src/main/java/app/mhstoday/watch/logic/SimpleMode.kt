@@ -37,6 +37,7 @@ data class SimpleState(
     val block: String?, // the color of the class you're in, for the accent dot
     val schedule: List<ScheduleRow>,
     val scheduleName: String,
+    val short: String = title, // for small spaces: "Chemistry", "Hr 3", "B Lunch", "Passing"
 )
 
 class SimpleMode(
@@ -54,13 +55,21 @@ class SimpleMode(
         return if (c != null && !(p.advisory && c.name == "Advisory")) "${p.label} – ${c.name}" else p.label
     }
 
+    // your class's name, or "Hr 3" / "Advisory" / "Speaker 1" (a custom schedule's period)
+    private fun shortName(day: DayInfo, p: Period): String {
+        val c = Bell.classFor(classes, day.dayLetter, p)
+        if (c != null && !Bell.outOfSchool(c) && !(p.advisory && c.name == "Advisory")) return c.name
+        return p.label.replace(Regex("""^Hour (\d).*"""), "Hr $1")
+    }
+
     private fun noSchoolText(d: DayInfo) =
         (if (d.reason == "weekend") "Weekend" else "No school") + (if (d.label.isNotEmpty()) " – ${d.label}" else "")
 
     fun state(now: SchoolNow): SimpleState {
         val day = calendar.dayInfo(now.date)
         if (!day.schoolDay) {
-            return SimpleState(now, day, noSchoolText(day), null, "left", nextSchoolDayText(day), null, null, emptyList(), "")
+            return SimpleState(now, day, noSchoolText(day), null, "left", nextSchoolDayText(day), null, null, emptyList(), "",
+                if (day.reason == "weekend") "Weekend" else "No school")
         }
         val cur = bell.getCurrentPeriod(day.scheduleType, now.minutes)
         val lunch = if (cur is Current.InClass && bell.isLunchPeriod(day.scheduleType, cur.period)) Bell.lunchFor(classes, day.dayLetter) else null
@@ -91,7 +100,14 @@ class SimpleMode(
             else -> null
         }
         val block = if (eating != null) null else Bell.periodBlock(current, day.dayLetter)
-        return SimpleState(now, day, title, left, leftLabel, nextText, current, block, schedule(day, now, current), bell.scheduleName(day.scheduleType))
+        val short = when {
+            eating != null -> "$lunch Lunch"
+            cur is Current.InClass -> shortName(day, cur.period)
+            cur is Current.Passing -> "Passing"
+            cur is Current.BeforeSchool -> "School"
+            else -> "Out"
+        }
+        return SimpleState(now, day, title, left, leftLabel, nextText, current, block, schedule(day, now, current), bell.scheduleName(day.scheduleType), short)
     }
 
     // On a day off the watch says when school is back ("Back Monday · Day C").

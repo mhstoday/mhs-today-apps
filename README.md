@@ -2,7 +2,12 @@
 
 [MHS Today](https://mhstoday.com)'s **Simple mode** on a watch (built for a Pixel Watch, works on Wear OS 3+):
 the date and day letter, a big clock, the block you're in, a second-by-second countdown and what's
-next, with the day's bell schedule below. A **tile** shows the same at a glance from the watch face.
+next, with the day's bell schedule below. Also on the watch face:
+
+- **Complication** (long-press the watch face → Edit → Complications → MHS Today): the block you're in with a
+  live countdown. Short ("12m" over "Chemistry"), long ("Hour 3 – Chemistry · 12m left") or a ring that
+  empties as the block runs out.
+- **Tile** (swipe from the watch face): the block, when it ends and what's next.
 
 - **Your classes**: signed in, it shows your own classes and lunch, as the site does. Signed out, the school's bell schedule.
 - **Offline**: the school calendar (every school day, day letter and custom schedule of the year) and your
@@ -15,9 +20,14 @@ This is an independent client: it reads the same public endpoints the site's own
 
 ## Install
 
+The latest APK is on the `apk` branch:
+
 ```sh
-adb install -r app-release.apk
+gh api -H "Accept: application/vnd.github.raw" "repos/EphraimSonnenberg/mhs-today-watch/contents/mhs-today-watch.apk?ref=apk" > mhs-today-watch.apk
+adb install -r mhs-today-watch.apk
 ```
+
+Builds are signed with `debug-signing/debug.keystore`, so every build installs over the last one.
 
 ## Sign in
 

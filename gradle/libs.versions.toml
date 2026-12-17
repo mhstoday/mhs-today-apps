@@ -10,6 +10,7 @@ work = "2.12.0"
 wearInput = "1.2.0"
 tiles = "1.6.2"
 protolayout = "1.4.2"
+complications = "1.3.0"
 concurrentFutures = "1.3.0"
 junit = "4.13.2"
 orgJson = "20250517"
@@ -30,6 +31,8 @@ wear-input = { group = "androidx.wear", name = "wear-input", version.ref = "wear
 wear-tiles = { group = "androidx.wear.tiles", name = "tiles", version.ref = "tiles" }
 wear-protolayout = { group = "androidx.wear.protolayout", name = "protolayout", version.ref = "protolayout" }
 wear-protolayout-material3 = { group = "androidx.wear.protolayout", name = "protolayout-material3", version.ref = "protolayout" }
+complications-source = { group = "androidx.wear.watchface", name = "watchface-complications-data-source-ktx", version.ref = "complications" }
+protolayout-expression = { group = "androidx.wear.protolayout", name = "protolayout-expression", version.ref = "protolayout" }
 concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures-ktx", version.ref = "concurrentFutures" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }

@@ -13,10 +13,17 @@ android {
         applicationId = "app.mhstoday.watch"
         minSdk = 30 // Wear OS 3: every Pixel Watch
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
+    signingConfigs {
+        // The standard Android debug key (password "android"), kept in the repo so every build can
+        // update the app already on the watch. Not a secret: use your own key to publish it anywhere.
+        getByName("debug") {
+            storeFile = rootProject.file("debug-signing/debug.keystore")
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -52,6 +59,8 @@ dependencies {
     implementation(libs.wear.tiles)
     implementation(libs.wear.protolayout)
     implementation(libs.concurrent.futures)
+    implementation(libs.complications.source)
+    implementation(libs.protolayout.expression)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

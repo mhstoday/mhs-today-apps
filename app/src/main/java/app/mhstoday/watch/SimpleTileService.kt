@@ -14,15 +14,13 @@ import androidx.wear.protolayout.TimelineBuilders
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
+import app.mhstoday.watch.data.DayTimeline
 import app.mhstoday.watch.data.Repo
 import app.mhstoday.watch.data.Snapshot
 import app.mhstoday.watch.logic.Bell
-import app.mhstoday.watch.logic.SchoolNow
 import app.mhstoday.watch.logic.SimpleMode
 import app.mhstoday.watch.logic.SimpleState
 import com.google.common.util.concurrent.ListenableFuture
-import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -40,32 +38,15 @@ class SimpleTileService : TileService() {
         SuspendToFutureAdapter.launchFuture { ResourceBuilders.Resources.Builder().setVersion(RESOURCES).build() }
 
     private fun buildTile(snap: Snapshot): TileBuilders.Tile {
-        val calendar = snap.calendar
         val timeline = TimelineBuilders.Timeline.Builder()
+        val day = DayTimeline.today(snap)
         var freshness = 60 * 60_000L
-        if (calendar == null) {
-            timeline.addTimelineEntry(entry(null, null, layout(listOf(line("MHS Today", 16f, ACCENT_GOLD, bold = true), line("Open the app once to get the calendar", 12f, WHITE_DIM))), snap))
+        if (day == null) {
+            timeline.addTimelineEntry(entry(null, null, layout(listOf(line("MHS Today", 16f, ACCENT_GOLD, bold = true), line("Open the app once to get the calendar", 12f, WHITE_DIM)))))
         } else {
-            val mode = SimpleMode(calendar, snap.classes, snap.options.h24)
-            val zone = try { ZoneId.of(calendar.tz) } catch (_: Exception) { ZoneId.of("America/Chicago") }
-            val now = SimpleMode.schoolNow(calendar.tz, snap.offsetMs)
-            // every bell from now to midnight, school time
-            val marks = sortedSetOf(Math.floor(now.minutes))
-            val day = calendar.dayInfo(now.date)
-            if (day.schoolDay) {
-                for (r in mode.schedule(day, now, null)) {
-                    marks += Bell.toMinutes(r.start).toDouble(); marks += Bell.toMinutes(r.end).toDouble()
-                }
-            }
-            val times = marks.filter { it >= Math.floor(now.minutes) && it < 24 * 60 }.toList()
-            val toMs = { m: Double -> epochMs(now.date, m, zone) - snap.offsetMs }
-            for ((i, m) in times.withIndex()) {
-                val st = mode.state(SchoolNow(now.date, m))
-                val end = times.getOrNull(i + 1)
-                timeline.addTimelineEntry(entry(if (i == 0) null else toMs(m), end?.let(toMs), stateLayout(st, mode, snap), snap))
-            }
+            for (e in day.entries) timeline.addTimelineEntry(entry(e.startMs, e.endMs, stateLayout(e.state, day.mode, snap)))
             // ask again just after midnight for the next day
-            freshness = (toMs(24 * 60.0) - System.currentTimeMillis()).coerceAtLeast(60_000L) + 30_000L
+            freshness = (day.midnightMs - System.currentTimeMillis()).coerceAtLeast(60_000L) + 30_000L
         }
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES)
@@ -74,10 +55,7 @@ class SimpleTileService : TileService() {
             .build()
     }
 
-    private fun epochMs(date: LocalDate, minutes: Double, zone: ZoneId): Long =
-        date.atStartOfDay(zone).plusSeconds(Math.round(minutes * 60)).toInstant().toEpochMilli()
-
-    private fun entry(start: Long?, end: Long?, root: LayoutElementBuilders.LayoutElement, snap: Snapshot): TimelineBuilders.TimelineEntry {
+    private fun entry(start: Long?, end: Long?, root: LayoutElementBuilders.LayoutElement): TimelineBuilders.TimelineEntry {
         val b = TimelineBuilders.TimelineEntry.Builder().setLayout(LayoutElementBuilders.Layout.Builder().setRoot(root).build())
         if (start != null || end != null) {
             val v = TimelineBuilders.TimeInterval.Builder()
@@ -151,6 +129,7 @@ class SimpleTileService : TileService() {
         /** Rebuild the tile (new data, new options, signed in or out). */
         fun refresh(context: Context) {
             try { getUpdater(context).requestUpdate(SimpleTileService::class.java) } catch (_: Exception) { }
+            SimpleComplicationService.refresh(context)
         }
     }
 }
