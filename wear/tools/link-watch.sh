@@ -13,5 +13,5 @@ if [ -z "$token" ]; then
   read -r -s -p "Paste your __Host-mhs_sid value: " token
   echo
 fi
-adb shell am broadcast -a app.mhstoday.watch.LINK -n app.mhstoday.watch/.LinkReceiver --es token "'$token'" \
+adb shell am broadcast -a app.mhstoday.watch.LINK -p app.mhstoday.watch --es token "'$token'" \
   | sed -n 's/.*data="\(.*\)".*/\1/p'

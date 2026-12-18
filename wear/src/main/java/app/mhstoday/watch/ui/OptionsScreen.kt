@@ -14,14 +14,14 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
-import app.mhstoday.watch.data.Options
+import app.mhstoday.common.Options
 
 private val ACCENTS = listOf("gold", "blue", "green", "pink", "plain")
 private val THEMES = listOf("black", "dark")
 
 /** The app's Simple mode options (the same choices as Options on the site, the ones that fit a watch). */
 @Composable
-fun OptionsScreen(o: Options, tileFollowsApp: Boolean, onChange: (Options) -> Unit, onTileOptions: () -> Unit) {
+fun OptionsScreen(o: Options, widgetFollowsApp: Boolean, onChange: (Options) -> Unit, onTileOptions: () -> Unit) {
     val listState = rememberScalingLazyListState()
     ScreenScaffold(scrollState = listState) { contentPadding ->
         ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
@@ -32,7 +32,7 @@ fun OptionsScreen(o: Options, tileFollowsApp: Boolean, onChange: (Options) -> Un
                     onClick = onTileOptions, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     label = { Text("Tile options") },
-                    secondaryLabel = { Text(if (tileFollowsApp) "Same as the app" else "Its own") },
+                    secondaryLabel = { Text(if (widgetFollowsApp) "Same as the app" else "Its own") },
                 )
             }
         }

@@ -1,4 +1,4 @@
-package app.mhstoday.watch.data
+package app.mhstoday.common
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -17,7 +17,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 
-/** What Simple mode needs, as last saved on the watch. */
+/** What Simple mode needs, as last saved on the device. */
 data class Snapshot(
     val calendar: SchoolCalendar? = null,
     val offsetMs: Long = 0,
@@ -29,18 +29,18 @@ data class Snapshot(
     val offline: Boolean = false, // the last try to reach mhstoday.com failed
     val syncing: Boolean = false,
     val options: Options = Options(),
-    val tileFollowsApp: Boolean = true,
-    val ownTileOptions: Options = Options(),
+    val widgetFollowsApp: Boolean = true,
+    val ownWidgetOptions: Options = Options(),
 ) {
-    /** What the tile shows: the app's options, or its own when "Same as the app" is off. */
-    val tileOptions: Options get() = if (tileFollowsApp) options else ownTileOptions
+    /** What the widget shows (the watch's tile, the phone's home-screen widget): the app's options, or its own. */
+    val widgetOptions: Options get() = if (widgetFollowsApp) options else ownWidgetOptions
 
-    /** The bells from now on, for the tile and complication; null until a calendar is saved. */
+    /** The bells from now on, for tiles, complications and widgets; null until a calendar is saved. */
     fun timeline(o: Options = options, nowMs: Long = System.currentTimeMillis()): DayTimeline.Day? =
         calendar?.let { DayTimeline.build(it, classes, offsetMs, o.h24, nowMs) }
 }
 
-/** Simple mode's options that make sense on a watch (the rest are for classroom screens). */
+/** Simple mode's options (the ones from the site that fit a watch or phone; keepAwake is the phone's). */
 data class Options(
     val next: Boolean = true,
     val schedule: Boolean = true,
@@ -48,14 +48,15 @@ data class Options(
     val seconds: Boolean = false,
     val h24: Boolean = false,
     val minutes: Boolean = false,
-    val theme: String = "black", // black | dark (the site's dark blue)
+    val theme: String = "black", // black | dark (the site's dark blue) | light (phone)
     val accent: String = "gold", // gold | blue | green | pink | plain
+    val keepAwake: Boolean = false, // keep the screen on while Simple mode is showing (phone; the site does this too)
 )
 
 /**
- * Keeps the school calendar and your classes on the watch, so Simple mode works with no connection:
+ * Keeps the school calendar and your classes on the device, so Simple mode works with no connection:
  * the calendar holds every school day of the year, and the day letter and bell schedule are worked
- * out on the watch. A sync (app opened, every few hours in the background) refreshes the copy.
+ * out on the device. A sync (app opened, every few hours in the background) refreshes the copy.
  */
 class Repo private constructor(private val context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("mhs", Context.MODE_PRIVATE)
@@ -80,8 +81,8 @@ class Repo private constructor(private val context: Context) {
             lastSync = prefs.getLong(KEY_SYNCED, 0),
             offline = prefs.getBoolean(KEY_OFFLINE, false),
             options = readOptions("opt."),
-            tileFollowsApp = prefs.getBoolean(KEY_TILE_FOLLOWS, true),
-            ownTileOptions = readOptions("tile."),
+            widgetFollowsApp = prefs.getBoolean(KEY_WIDGET_FOLLOWS, true),
+            ownWidgetOptions = readOptions("tile."),
         )
     }
 
@@ -110,9 +111,9 @@ class Repo private constructor(private val context: Context) {
                 val cal = Api.calendar()
                 val took = System.currentTimeMillis() - started
                 writeAtomic(calendarFile, cal.toString())
-                // The watch's own clock is set from the phone and network and is right, so it's used as is.
-                // The server's clock only counts when the request was quick (a request the watch slept
-                // through can take minutes, which once put the clock minutes off) and the watch's clock is
+                // The device's own clock is set from the network and is right, so it's used as is.
+                // The server's clock only counts when the request was quick (a request the device slept
+                // through can take minutes, which once put the clock minutes off) and the device's clock is
                 // clearly wrong. The tile and watch face use the watch's clock too, so everything agrees.
                 if (took < MAX_ROUND_TRIP_MS) {
                     val measured = cal.optLong("serverTime", started) - (started + took / 2)
@@ -129,6 +130,7 @@ class Repo private constructor(private val context: Context) {
                 false
             }
             _state.value = load().copy(syncing = false)
+            changed()
             ok
         }
     }
@@ -171,6 +173,7 @@ class Repo private constructor(private val context: Context) {
         token?.let { t -> try { Api.logout(t) } catch (_: Exception) { /* offline: the session runs out by itself */ } }
         lock.withLock { forget(ended = false) }
         _state.value = load()
+        changed()
     }
 
     private fun forget(ended: Boolean) {
@@ -189,6 +192,7 @@ class Repo private constructor(private val context: Context) {
             minutes = prefs.getBoolean("${prefix}minutes", d.minutes),
             theme = prefs.getString("${prefix}theme", d.theme) ?: d.theme,
             accent = prefs.getString("${prefix}accent", d.accent) ?: d.accent,
+            keepAwake = prefs.getBoolean("${prefix}keepAwake", d.keepAwake),
         )
     }
 
@@ -197,36 +201,45 @@ class Repo private constructor(private val context: Context) {
             .putBoolean("${prefix}next", o.next).putBoolean("${prefix}schedule", o.schedule).putBoolean("${prefix}date", o.date)
             .putBoolean("${prefix}seconds", o.seconds).putBoolean("${prefix}h24", o.h24).putBoolean("${prefix}minutes", o.minutes)
             .putString("${prefix}theme", o.theme).putString("${prefix}accent", o.accent)
+            .putBoolean("${prefix}keepAwake", o.keepAwake)
             .apply()
     }
 
     fun setOptions(o: Options) {
         writeOptions("opt.", o)
         _state.value = _state.value.copy(options = o)
+        changed()
     }
 
-    /** The tile's own options; it uses them once "Same as the app" is off. */
-    fun setTileOptions(o: Options) {
+    /** The widget's own options; it uses them once "Same as the app" is off. */
+    fun setWidgetOptions(o: Options) {
         writeOptions("tile.", o)
-        _state.value = _state.value.copy(ownTileOptions = o)
+        _state.value = _state.value.copy(ownWidgetOptions = o)
+        changed()
     }
 
-    /** Turning "Same as the app" off starts the tile's own options from the app's, so nothing jumps. */
-    fun setTileFollowsApp(follow: Boolean) {
+    /** Turning "Same as the app" off starts the widget's own options from the app's, so nothing jumps. */
+    fun setWidgetFollowsApp(follow: Boolean) {
         val cur = _state.value
-        val edit = prefs.edit().putBoolean(KEY_TILE_FOLLOWS, follow)
-        if (!follow && !prefs.contains("tile.next")) { edit.apply(); setTileOptions(cur.options) } else edit.apply()
-        _state.value = _state.value.copy(tileFollowsApp = follow)
+        val edit = prefs.edit().putBoolean(KEY_WIDGET_FOLLOWS, follow)
+        if (!follow && !prefs.contains("tile.next")) { edit.apply(); setWidgetOptions(cur.options) } else edit.apply()
+        _state.value = _state.value.copy(widgetFollowsApp = follow)
+        changed()
     }
+
+    private fun changed() { onChanged?.invoke(context) }
 
     companion object {
+        /** Set by each app: redraw its tile, complication or widgets (new data, options, signed in or out). */
+        @Volatile var onChanged: ((Context) -> Unit)? = null
+
         private const val KEY_TOKEN = "token"
         private const val KEY_NAME = "name"
         private const val KEY_ENDED = "ended"
         private const val KEY_OFFSET = "clockOffset" // (was "offset": dropped, it could be minutes off)
         private const val KEY_SYNCED = "synced"
         private const val KEY_OFFLINE = "offline"
-        private const val KEY_TILE_FOLLOWS = "tile.followsApp"
+        private const val KEY_WIDGET_FOLLOWS = "tile.followsApp" // (named before the phone app; the key stays so settings carry over)
         private const val MAX_ROUND_TRIP_MS = 3_000L
         private const val MIN_CLOCK_FIX_MS = 2 * 60_000L
 

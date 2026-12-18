@@ -1,4 +1,4 @@
-package app.mhstoday.watch
+package app.mhstoday.common
 
 import android.content.Context
 import androidx.work.Constraints
@@ -8,14 +8,12 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import app.mhstoday.watch.data.Repo
 import java.util.concurrent.TimeUnit
 
 /** Refreshes the saved calendar and classes every few hours when there's a connection. */
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val ok = Repo.get(applicationContext).sync()
-        SimpleTileService.refresh(applicationContext)
+        val ok = Repo.get(applicationContext).sync() // (Repo.onChanged redraws the widgets)
         return if (ok) Result.success() else Result.retry()
     }
 

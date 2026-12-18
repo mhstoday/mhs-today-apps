@@ -20,9 +20,9 @@ import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import app.mhstoday.shared.DayTimeline
-import app.mhstoday.watch.data.Options
-import app.mhstoday.watch.data.Repo
-import app.mhstoday.watch.data.Snapshot
+import app.mhstoday.common.Options
+import app.mhstoday.common.Repo
+import app.mhstoday.common.Snapshot
 import app.mhstoday.shared.Bell
 import app.mhstoday.shared.SimpleMode
 import app.mhstoday.shared.SimpleState
@@ -48,7 +48,7 @@ class SimpleTileService : TileService() {
             } catch (e: Exception) {
                 // never a blank tile: say what's wrong, and tapping opens the app
                 Log.w(TAG, "Couldn't build the tile", e)
-                messageTile(snap.tileOptions, "Tap to open MHS Today")
+                messageTile(snap.widgetOptions, "Tap to open MHS Today")
             }
         }
 
@@ -65,7 +65,7 @@ class SimpleTileService : TileService() {
     } catch (_: Exception) { true }
 
     private fun buildTile(snap: Snapshot, live: Boolean): TileBuilders.Tile {
-        val o = snap.tileOptions
+        val o = snap.widgetOptions
         val day = snap.timeline(o) ?: return messageTile(o, "Open the app once to get the calendar")
         val timeline = TimelineBuilders.Timeline.Builder()
         for (e in day.entries) timeline.addTimelineEntry(entry(e.startMs, e.endMs, stateLayout(e, day.mode, o, day.zone, live)))

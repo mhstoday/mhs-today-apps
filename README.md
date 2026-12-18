@@ -12,7 +12,8 @@ server.
 |---|---|---|
 | Wear OS watch (Pixel Watch, Galaxy Watch 4+, …): app, tile, watch-face complication | [`wear/`](wear) | Done |
 | Android phone | `phone/` | Next |
-| iPhone and Apple Watch | | Planned: needs a Mac (see [porting notes](docs/PORTING.md)) |
+| iPhone and Apple Watch | | Planned: needs a Mac (see [porting notes](docs/PORTING.md#apple-watch-most-students-needs-a-mac)) |
+| Garmin (Forerunner, Venu, Fenix…): app, glance, watch-face complication | `garmin/` | Planned (see [porting notes](docs/PORTING.md#garmin-forerunner-venu-fenix)) |
 
 ## How it's built
 

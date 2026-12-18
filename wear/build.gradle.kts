@@ -47,6 +47,7 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":android-common"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)

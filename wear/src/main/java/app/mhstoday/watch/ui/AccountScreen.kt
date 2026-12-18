@@ -23,8 +23,8 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
-import app.mhstoday.watch.data.Repo
-import app.mhstoday.watch.data.Snapshot
+import app.mhstoday.common.Repo
+import app.mhstoday.common.Snapshot
 import kotlinx.coroutines.launch
 
 /**

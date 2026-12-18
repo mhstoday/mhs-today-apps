@@ -23,7 +23,7 @@ import androidx.wear.watchface.complications.datasource.SuspendingTimelineCompli
 import androidx.wear.watchface.complications.datasource.TimeInterval
 import androidx.wear.watchface.complications.datasource.TimelineEntry
 import app.mhstoday.shared.DayTimeline
-import app.mhstoday.watch.data.Repo
+import app.mhstoday.common.Repo
 import app.mhstoday.shared.SimpleMode
 import app.mhstoday.shared.SimpleState
 import java.time.Instant

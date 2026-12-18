@@ -16,7 +16,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
-import app.mhstoday.watch.data.Repo
+import app.mhstoday.common.Repo
 import app.mhstoday.watch.ui.AccountScreen
 import app.mhstoday.watch.ui.OptionsScreen
 import app.mhstoday.watch.ui.SimpleScreen
@@ -59,16 +59,16 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("options") {
                             OptionsScreen(
-                                snap.options, snap.tileFollowsApp,
+                                snap.options, snap.widgetFollowsApp,
                                 onChange = { repo.setOptions(it); SimpleTileService.refresh(this@MainActivity) },
                                 onTileOptions = { nav.navigate("tile-options") },
                             )
                         }
                         composable("tile-options") {
                             TileOptionsScreen(
-                                snap.ownTileOptions, snap.tileFollowsApp,
-                                onFollow = { repo.setTileFollowsApp(it); SimpleTileService.refresh(this@MainActivity) },
-                                onChange = { repo.setTileOptions(it); SimpleTileService.refresh(this@MainActivity) },
+                                snap.ownWidgetOptions, snap.widgetFollowsApp,
+                                onFollow = { repo.setWidgetFollowsApp(it); SimpleTileService.refresh(this@MainActivity) },
+                                onChange = { repo.setWidgetOptions(it); SimpleTileService.refresh(this@MainActivity) },
                             )
                         }
                         composable("account") { AccountScreen(snap, repo) }

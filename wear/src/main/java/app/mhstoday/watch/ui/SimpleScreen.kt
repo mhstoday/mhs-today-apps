@@ -35,7 +35,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
-import app.mhstoday.watch.data.Snapshot
+import app.mhstoday.common.Snapshot
 import app.mhstoday.shared.Bell
 import app.mhstoday.shared.ScheduleRow
 import app.mhstoday.shared.SimpleMode

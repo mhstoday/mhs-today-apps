@@ -1,19 +1,19 @@
-package app.mhstoday.watch
+package app.mhstoday.common
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import app.mhstoday.watch.data.Repo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * Signs the watch in from a computer, over adb. The watch has no browser to sign in to Google with, so
- * you sign in to mhstoday.com on the computer and hand the watch that session:
+ * Signs the app in from a computer, over adb. Google sign-in can't happen inside the app, so you sign in
+ * to mhstoday.com on the computer and hand the app that session (the action is the app's ID + ".LINK"):
  *
- *   adb shell am broadcast -a app.mhstoday.watch.LINK -n app.mhstoday.watch/.LinkReceiver --es token <value>
+ *   adb shell am broadcast -a app.mhstoday.watch.LINK -p app.mhstoday.watch --es token <value>
+ *   adb shell am broadcast -a app.mhstoday.phone.LINK -p app.mhstoday.phone --es token <value>
  *
  * (wear/tools/link-watch.sh does this). Only adb can send it: the receiver needs the DUMP permission,
  * which the shell has and other apps don't. adb prints the answer ("Signed in as …" or what went wrong).
@@ -32,7 +32,6 @@ class LinkReceiver : BroadcastReceiver() {
                 }
                 pending.resultCode = if (message.startsWith("Not")) 1 else 0
                 pending.resultData = message
-                SimpleTileService.refresh(context)
             } finally {
                 pending.finish()
             }
