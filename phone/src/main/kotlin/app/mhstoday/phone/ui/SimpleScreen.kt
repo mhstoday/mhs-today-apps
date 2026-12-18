@@ -164,7 +164,7 @@ private fun ScheduleRowView(row: ScheduleRow, mode: SimpleMode, accent: Color, f
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(22.dp)) { row.block?.let { b -> Bell.BLOCK_COLORS[b]?.let { Dot(Color(it).copy(alpha = alpha), 12.dp) } } }
-        Text("${mode.fmtTime(row.start)} – ${mode.fmtTime(row.end)}", color = color.copy(alpha = 0.8f * alpha), fontSize = 15.sp, modifier = Modifier.width(150.dp))
+        Text("${mode.fmtTime(row.start)} – ${mode.fmtTime(row.end)}", color = color.copy(alpha = 0.8f * alpha), fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(172.dp))
         Column {
             Text(row.name, color = color, fontSize = 16.sp, fontWeight = if (row.now) FontWeight.Bold else FontWeight.Normal)
             row.note?.let { Text(it, color = fg.copy(alpha = 0.6f * alpha), fontSize = 13.sp) }
