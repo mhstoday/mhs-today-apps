@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
@@ -55,6 +57,8 @@ fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit) {
 
     // the school's clock, ticking just after each second starts, as the site does
     var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+    // straight back to the right time when the app comes back on screen (not the time it was left at)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { nowMs = System.currentTimeMillis() }
     LaunchedEffect(snap.offsetMs) {
         while (true) {
             nowMs = System.currentTimeMillis()
@@ -63,9 +67,10 @@ fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit) {
         }
     }
 
-    ScreenScaffold(scrollState = listState) {
+    ScreenScaffold(scrollState = listState) { contentPadding ->
         ScalingLazyColumn(
             state = listState,
+            contentPadding = contentPadding,
             modifier = Modifier.fillMaxWidth().background(themeBackground(snap.options.theme)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -106,7 +111,7 @@ fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             if (o.minutes) SimpleMode.minutesText(left) else SimpleMode.countdown(left),
-                            fontSize = 34.sp, fontWeight = FontWeight.Bold, color = fg,
+                            fontSize = if (left >= 60) 28.sp else 34.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, softWrap = false,
                         )
                         Text(st.leftLabel, fontSize = 12.sp, color = fg.copy(alpha = 0.8f))
                     }
@@ -152,7 +157,7 @@ private fun Clock(st: SimpleState, h24: Boolean, seconds: Boolean, fg: Color) {
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
             if (seconds) "$hm:${(secs % 60).toString().padStart(2, '0')}" else hm,
-            fontSize = if (seconds) 34.sp else 40.sp, fontWeight = FontWeight.Bold, color = fg,
+            fontSize = if (seconds) 30.sp else 40.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, softWrap = false,
         )
         if (ampm.isNotEmpty()) Text(" $ampm", fontSize = 14.sp, color = fg.copy(alpha = 0.8f), modifier = Modifier.padding(bottom = 6.dp))
     }

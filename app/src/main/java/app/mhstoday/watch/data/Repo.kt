@@ -81,7 +81,8 @@ class Repo private constructor(private val context: Context) {
 
     private fun readCalendar(): Pair<SchoolCalendar?, Long> = try {
         val d = JSONObject(calendarFile.readText())
-        SchoolCalendar.fromJson(d.optString("tz", "America/Chicago"), d.getJSONObject("calendar")) to prefs.getLong(KEY_OFFSET, 0)
+        SchoolCalendar.fromJson(d.optString("tz", "America/Chicago"), d.getJSONObject("calendar")) to
+            prefs.getLong(KEY_OFFSET, 0).let { if (Math.abs(it) >= MIN_CLOCK_FIX_MS) it else 0L }
     } catch (_: Exception) { null to 0L }
 
     private fun readClasses(): Map<String, SchoolClass> = try {
@@ -102,10 +103,15 @@ class Repo private constructor(private val context: Context) {
                 val started = System.currentTimeMillis()
                 val cal = Api.calendar()
                 val took = System.currentTimeMillis() - started
-                // the server's clock, so the countdown matches the bells (half the round trip for the wait)
-                val offset = cal.optLong("serverTime", started) - (started + took / 2)
                 writeAtomic(calendarFile, cal.toString())
-                prefs.edit().putLong(KEY_OFFSET, offset).apply()
+                // The watch's own clock is set from the phone and network and is right, so it's used as is.
+                // The server's clock only counts when the request was quick (a request the watch slept
+                // through can take minutes, which once put the clock minutes off) and the watch's clock is
+                // clearly wrong. The tile and watch face use the watch's clock too, so everything agrees.
+                if (took < MAX_ROUND_TRIP_MS) {
+                    val measured = cal.optLong("serverTime", started) - (started + took / 2)
+                    prefs.edit().putLong(KEY_OFFSET, if (Math.abs(measured) >= MIN_CLOCK_FIX_MS) measured else 0L).apply()
+                }
                 token?.let { syncAccount(it) }
                 prefs.edit().putLong(KEY_SYNCED, System.currentTimeMillis()).putBoolean(KEY_OFFLINE, false).apply()
                 true
@@ -211,10 +217,12 @@ class Repo private constructor(private val context: Context) {
         private const val KEY_TOKEN = "token"
         private const val KEY_NAME = "name"
         private const val KEY_ENDED = "ended"
-        private const val KEY_OFFSET = "offset"
+        private const val KEY_OFFSET = "clockOffset" // (was "offset": dropped, it could be minutes off)
         private const val KEY_SYNCED = "synced"
         private const val KEY_OFFLINE = "offline"
         private const val KEY_TILE_FOLLOWS = "tile.followsApp"
+        private const val MAX_ROUND_TRIP_MS = 3_000L
+        private const val MIN_CLOCK_FIX_MS = 2 * 60_000L
 
         @Volatile private var instance: Repo? = null
         fun get(context: Context): Repo = instance ?: synchronized(this) {

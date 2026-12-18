@@ -38,6 +38,7 @@ data class SimpleState(
     val schedule: List<ScheduleRow>,
     val scheduleName: String,
     val short: String = title, // for small spaces: "Chemistry", "Hr 3", "B Lunch", "Passing"
+    val nextShort: String? = next, // for small spaces: "Next: Spanish 2 · 10:56 AM"
 )
 
 class SimpleMode(
@@ -100,6 +101,13 @@ class SimpleMode(
             else -> null
         }
         val block = if (eating != null) null else Bell.periodBlock(current, day.dayLetter)
+        val nextShort = when {
+            eating != null && cur is Current.InClass && eating < cur.minutesLeft ->
+                "Then: ${shortName(day, cur.period)} · ${fmtTime(cur.period.end)}"
+            next != null -> "Next: ${shortName(day, next)} · ${fmtTime(next.start)}"
+            cur is Current.InClass -> "Last block of the day"
+            else -> null
+        }
         val short = when {
             eating != null -> "$lunch Lunch"
             cur is Current.InClass -> shortName(day, cur.period)
@@ -107,7 +115,7 @@ class SimpleMode(
             cur is Current.BeforeSchool -> "School"
             else -> "Out"
         }
-        return SimpleState(now, day, title, left, leftLabel, nextText, current, block, schedule(day, now, current), bell.scheduleName(day.scheduleType), short)
+        return SimpleState(now, day, title, left, leftLabel, nextText, current, block, schedule(day, now, current), bell.scheduleName(day.scheduleType), short, nextShort)
     }
 
     // On a day off the watch says when school is back ("Back Monday · Day C").

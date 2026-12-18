@@ -1,6 +1,7 @@
 package app.mhstoday.watch
 
 import android.content.Context
+import android.util.Log
 import androidx.concurrent.futures.SuspendToFutureAdapter
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.argb
@@ -40,33 +41,51 @@ import java.util.Locale
  */
 class SimpleTileService : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
-        SuspendToFutureAdapter.launchFuture { buildTile(Repo.get(this@SimpleTileService).state.value) }
+        SuspendToFutureAdapter.launchFuture {
+            val snap = Repo.get(this@SimpleTileService).state.value
+            try {
+                buildTile(snap, supportsLiveText(requestParams))
+            } catch (e: Exception) {
+                // never a blank tile: say what's wrong, and tapping opens the app
+                Log.w(TAG, "Couldn't build the tile", e)
+                messageTile(snap.tileOptions, "Tap to open MHS Today")
+            }
+        }
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
         SuspendToFutureAdapter.launchFuture { ResourceBuilders.Resources.Builder().setVersion(RESOURCES).build() }
 
-    private fun buildTile(snap: Snapshot): TileBuilders.Tile {
-        val timeline = TimelineBuilders.Timeline.Builder()
-        val day = DayTimeline.today(snap)
-        var freshness = 60 * 60_000L
+    /**
+     * Can the watch draw text that changes by itself (the live clock and countdown)? That needs tile
+     * renderer 1.300 or newer; an older one would draw nothing at all, so it gets fixed text instead.
+     */
+    private fun supportsLiveText(request: RequestBuilders.TileRequest): Boolean = try {
+        val v = request.deviceConfiguration.rendererSchemaVersion
+        v.major == 0 || v.major > 1 || v.minor >= 300 // 0.0: not reported, assume a current watch
+    } catch (_: Exception) { true }
+
+    private fun buildTile(snap: Snapshot, live: Boolean): TileBuilders.Tile {
         val o = snap.tileOptions
-        if (day == null) {
-            timeline.addTimelineEntry(entry(null, null, frame(o, listOf(
-                text("MHS Today", 16f, accentArgb(o.accent), bold = true),
-                text("Open the app once to get the calendar", 12f, WHITE_DIM, maxLines = 2),
-            ))))
-        } else {
-            val zone = try { ZoneId.of(snap.calendar!!.tz) } catch (_: Exception) { ZoneId.of("America/Chicago") }
-            for (e in day.entries) timeline.addTimelineEntry(entry(e.startMs, e.endMs, stateLayout(e, day.mode, o, zone)))
-            // ask again just after midnight for the next day
-            freshness = (day.midnightMs - System.currentTimeMillis()).coerceAtLeast(60_000L) + 30_000L
-        }
+        val day = DayTimeline.today(snap, options = o) ?: return messageTile(o, "Open the app once to get the calendar")
+        val timeline = TimelineBuilders.Timeline.Builder()
+        for (e in day.entries) timeline.addTimelineEntry(entry(e.startMs, e.endMs, stateLayout(e, day.mode, o, day.zone, live)))
         return TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES)
-            .setFreshnessIntervalMillis(freshness)
+            // ask again after midnight (the timeline already covers the next days, if the watch doesn't)
+            .setFreshnessIntervalMillis((day.midnightMs - System.currentTimeMillis()).coerceAtLeast(60_000L) + 30_000L)
             .setTileTimeline(timeline.build())
             .build()
     }
+
+    private fun messageTile(o: Options, message: String): TileBuilders.Tile =
+        TileBuilders.Tile.Builder()
+            .setResourcesVersion(RESOURCES)
+            .setFreshnessIntervalMillis(30 * 60_000L)
+            .setTileTimeline(TimelineBuilders.Timeline.Builder().addTimelineEntry(entry(null, null, frame(o, listOf(
+                text("MHS Today", 16f, accentArgb(o.accent), bold = true),
+                text(message, 12f, WHITE_DIM, maxLines = 2),
+            )))).build())
+            .build()
 
     private fun entry(start: Long?, end: Long?, root: LayoutElementBuilders.LayoutElement): TimelineBuilders.TimelineEntry {
         val b = TimelineBuilders.TimelineEntry.Builder().setLayout(LayoutElementBuilders.Layout.Builder().setRoot(root).build())
@@ -79,21 +98,32 @@ class SimpleTileService : TileService() {
         return b.build()
     }
 
-    private fun stateLayout(e: DayTimeline.Entry, mode: SimpleMode, o: Options, zone: ZoneId): LayoutElementBuilders.LayoutElement {
+    // Sized for a round screen: every line ends in "…" instead of running past the edge, and the long
+    // texts have short forms ("Next: Spanish 2 · 10:56 AM").
+    private fun stateLayout(e: DayTimeline.Entry, mode: SimpleMode, o: Options, zone: ZoneId, live: Boolean): LayoutElementBuilders.LayoutElement {
         val st = e.state
         val accent = accentArgb(o.accent)
         val lines = mutableListOf<LayoutElementBuilders.LayoutElement>()
-        if (o.date) lines += text(st.now.date.format(DATE) + (st.day.dayLetter?.let { " · Day $it" } ?: ""), 12f, WHITE_DIM)
-        lines += clock(st, o, zone)
-        lines += text(st.title, 15f, accent, bold = true, maxLines = 2)
-        if (st.left != null && e.untilMs != null) lines += countdown(st, e.untilMs, o)
-        if (st.next != null && (o.next || !st.day.schoolDay)) lines += text(st.next, 11f, WHITE_DIM, maxLines = 2)
+        if (o.date) lines += text(st.now.date.format(DATE) + (st.day.dayLetter?.let { " · Day $it" } ?: ""), 11f, WHITE_DIM)
+        if (live) lines += clock(o, zone)
+        lines += text(st.title, if (st.title.length > 24) 13f else 15f, accent, bold = true, maxLines = 2)
+        if (st.left != null && e.untilMs != null) {
+            lines += if (live) countdown(st, e.untilMs, o, mode) else text(untilText(st, mode), 14f, WHITE, bold = true)
+        }
+        val next = st.nextShort
+        if (next != null && (o.next || !st.day.schoolDay)) lines += text(next, 11f, WHITE_DIM)
         lines += optionsButton(accent)
         return frame(o, lines)
     }
 
+    /** "until 10:51 AM", "Bell at 10:56 AM": for watches that can't draw a live countdown. */
+    private fun untilText(st: SimpleState, mode: SimpleMode): String {
+        val at = mode.fmtTime(Bell.fromMinutes(st.now.minutes + (st.left ?: 0.0)))
+        return when (st.leftLabel) { "until the bell" -> "Bell at $at"; "until school starts" -> "School starts at $at"; else -> "until $at" }
+    }
+
     /** The clock, ticking on the watch: "10:05 AM", "10:05:27 AM" or "14:30". */
-    private fun clock(st: SimpleState, o: Options, zone: ZoneId): LayoutElementBuilders.LayoutElement {
+    private fun clock(o: Options, zone: ZoneId): LayoutElementBuilders.LayoutElement {
         val now = DynamicInstant.platformTimeWithSecondsPrecision()
         val h = now.getHour(zone)
         val two = DynamicInt32.IntFormatter.Builder().setMinIntegerDigits(2).build()
@@ -101,18 +131,15 @@ class SimpleTileService : TileService() {
         var dyn = hour.format().concat(DynamicString.constant(":")).concat(now.getMinute(zone).format(two))
         if (o.seconds) dyn = dyn.concat(DynamicString.constant(":")).concat(now.getSecond(zone).format(two))
         if (!o.h24) dyn = dyn.concat(DynamicString.onCondition(h.lt(12)).use(" AM").elseUse(" PM"))
-        // shown until the watch fills in the live value: the time this entry starts
-        val secs = Math.round(st.now.minutes * 60)
-        val hhmm = Bell.fromMinutes((secs / 60).toDouble())
-        var fallback = if (o.h24) hhmm.replace(Regex("^0(?=\\d:)"), "") else Bell.formatTime(hhmm).substringBefore(" ")
-        if (o.seconds) fallback += ":" + (secs % 60).toString().padStart(2, '0')
-        if (!o.h24) fallback += if (hhmm < "12:00") " AM" else " PM"
+        // Until the watch fills in the live time it shows this, never a time that could be wrong
+        // (a fixed time from when the tile was made would look like the clock is off).
+        val fallback = "--:--" + (if (o.seconds) ":--" else "")
         val widest = (if (o.h24) "00:00" else "12:00") + (if (o.seconds) ":00" else "") + (if (o.h24) "" else " AM")
         return dynamicText(fallback, dyn, widest, if (o.seconds) 24f else 28f, WHITE, bold = true)
     }
 
     /** The time left, counting down on the watch: "50:27 left", or "51 min left" with minutes only. */
-    private fun countdown(st: SimpleState, untilMs: Long, o: Options): LayoutElementBuilders.LayoutElement {
+    private fun countdown(st: SimpleState, untilMs: Long, o: Options, mode: SimpleMode): LayoutElementBuilders.LayoutElement {
         val left = DynamicInstant.platformTimeWithSecondsPrecision().durationUntil(DynamicInstant.withSecondsPrecision(Instant.ofEpochMilli(untilMs)))
         val label = " ${st.leftLabel}"
         val two = DynamicInt32.IntFormatter.Builder().setMinIntegerDigits(2).build()
@@ -127,7 +154,7 @@ class SimpleTileService : TileService() {
                 .use(mins.div(60).format().concat(DynamicString.constant(" h ")).concat(mins.rem(60).format()).concat(DynamicString.constant(" min")))
                 .elseUse(mins.format().concat(DynamicString.constant(" min")))
                 .concat(DynamicString.constant(label))
-            fallback = SimpleMode.minutesText(st.left!!) + label
+            fallback = untilText(st, mode) // always right, unlike a frozen countdown
             widest = "10 h 59 min$label"
         } else {
             val ms = left.getMinutesPart().format(two).concat(DynamicString.constant(":")).concat(left.getSecondsPart().format(two))
@@ -135,7 +162,7 @@ class SimpleTileService : TileService() {
                 .use(left.getHoursPart().format().concat(DynamicString.constant(":")).concat(ms))
                 .elseUse(left.getMinutesPart().format().concat(DynamicString.constant(":")).concat(left.getSecondsPart().format(two)))
                 .concat(DynamicString.constant(label))
-            fallback = SimpleMode.countdown(st.left!!) + label
+            fallback = untilText(st, mode)
             widest = "0:00:00$label"
         }
         return dynamicText(fallback, dyn, widest, 17f, WHITE, bold = true)
@@ -175,7 +202,7 @@ class SimpleTileService : TileService() {
             .setModifiers(ModifiersBuilders.Modifiers.Builder()
                 .setClickable(open)
                 .setBackground(ModifiersBuilders.Background.Builder().setColor(argb(if (o.theme == "dark") DARK_BLUE else BLACK)).build())
-                .setPadding(ModifiersBuilders.Padding.Builder().setAll(dp(16f)).build())
+                .setPadding(ModifiersBuilders.Padding.Builder().setStart(dp(14f)).setEnd(dp(14f)).setTop(dp(12f)).setBottom(dp(12f)).build())
                 .build())
             .addContent(col.build())
             .build()
@@ -191,6 +218,7 @@ class SimpleTileService : TileService() {
         LayoutElementBuilders.Text.Builder()
             .setText(text)
             .setMaxLines(maxLines)
+            .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE_END)
             .setMultilineAlignment(LayoutElementBuilders.TEXT_ALIGN_CENTER)
             .setFontStyle(style(size, color, bold))
             .build()
@@ -205,6 +233,7 @@ class SimpleTileService : TileService() {
 
     companion object {
         private const val RESOURCES = "1"
+        private const val TAG = "MhsTile"
         private val DATE = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
         private const val WHITE = 0xFFFFFFFF.toInt()
         private const val WHITE_DIM = 0xBFFFFFFF.toInt()

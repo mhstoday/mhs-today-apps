@@ -23,8 +23,8 @@ private val THEMES = listOf("black", "dark")
 @Composable
 fun OptionsScreen(o: Options, tileFollowsApp: Boolean, onChange: (Options) -> Unit, onTileOptions: () -> Unit) {
     val listState = rememberScalingLazyListState()
-    ScreenScaffold(scrollState = listState) {
-        ScalingLazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
+    ScreenScaffold(scrollState = listState) { contentPadding ->
+        ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
             item { ListHeader { Text("Options") } }
             optionItems(o, withSchedule = true, onChange)
             item {
@@ -43,8 +43,8 @@ fun OptionsScreen(o: Options, tileFollowsApp: Boolean, onChange: (Options) -> Un
 @Composable
 fun TileOptionsScreen(own: Options, followsApp: Boolean, onFollow: (Boolean) -> Unit, onChange: (Options) -> Unit) {
     val listState = rememberScalingLazyListState()
-    ScreenScaffold(scrollState = listState) {
-        ScalingLazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
+    ScreenScaffold(scrollState = listState) { contentPadding ->
+        ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
             item { ListHeader { Text("Tile options") } }
             item { Toggle("Same as the app", followsApp, onFollow) }
             if (followsApp) {

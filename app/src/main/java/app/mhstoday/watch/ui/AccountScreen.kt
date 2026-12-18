@@ -52,8 +52,8 @@ fun AccountScreen(snap: Snapshot, repo: Repo) {
         }
     }
 
-    ScreenScaffold(scrollState = listState) {
-        ScalingLazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
+    ScreenScaffold(scrollState = listState) { contentPadding ->
+        ScalingLazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
             item { ListHeader { Text(if (snap.signedIn) "Account" else "Sign in") } }
             message?.let { m -> item { Text(m, textAlign = TextAlign.Center, fontSize = 13.sp) } }
             if (snap.signedIn) {
