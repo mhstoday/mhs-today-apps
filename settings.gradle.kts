@@ -12,5 +12,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "mhs-today-watch"
-include(":app")
+rootProject.name = "mhs-today-apps"
+
+include(":shared") // schedule logic and mhstoday.com, used by every app
+include(":wear")   // Wear OS watch app
