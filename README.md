@@ -11,7 +11,7 @@ server.
 | App | Folder | Status |
 |---|---|---|
 | Wear OS watch (Pixel Watch, Galaxy Watch 4+, …): app, tile, watch-face complication | [`wear/`](wear) | Done |
-| Android phone (Android 8+): app, home-screen widget | [`phone/`](phone) | Done |
+| Android phone (Android 8+): the site's pages built in, Simple mode, home-screen widget | [`phone/`](phone) | Done (Friends, Groups next) |
 | iPhone and Apple Watch | | Planned: needs a Mac (see [porting notes](docs/PORTING.md#apple-watch-most-students-needs-a-mac)) |
 | Garmin (Forerunner, Venu, Fenix…): app, glance, watch-face complication | `garmin/` | Planned (see [porting notes](docs/PORTING.md#garmin-forerunner-venu-fenix)) |
 

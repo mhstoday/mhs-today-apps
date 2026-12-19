@@ -1,8 +1,25 @@
 # MHS Today for Android phones
 
-[MHS Today](https://mhstoday.com)'s **Simple mode** on an Android phone (Android 8 and newer): the date and day
-letter, a big clock, the block you're in, a second-by-second countdown and what's next, with the day's bell
-schedule below.
+[MHS Today](https://mhstoday.com) as a real Android app (Android 8 and newer). The site's pages are built into the
+app, not a web page in a frame:
+
+- **Today**: the day letter and schedule with your classes, rooms, friends in each class, lesson plans and what's
+  due; what's happening right now; the next two weeks; countdowns; due soon (check things off); the lunch menu;
+  the school calendars; upcoming events; where your friends are now. Previous / Next school day.
+- **Assignments**: your to-do list, the tests and assignments classmates add for your classes (add, edit, add
+  to your list, report), study sessions, and your Google Tasks once connected on the site.
+- **Events**: everything you can see, by kind, with sign-ups; add an event (for everyone, a group you lead, or
+  friends you invite), edit or delete your own.
+- **Calendar**: the month with day letters and everything on it, filters, and each day's list.
+- **Lunch**: the day's menu, your lunch time and which friends share it.
+- **Profile**: name, avatar, pronouns, grade, bio, interests; privacy; calendar links; school calendars; delete
+  your account. **My classes**: every block, teacher, room and lunch, the rotation, and "Fill in from Infinite
+  Campus".
+- **Simple mode**: the date and day letter, a big clock, the block you're in, a second-by-second countdown and
+  what's next, with the day's bell schedule.
+
+Coming next: Friends, Groups, Links, Feedback (on mhstoday.com until then). Not possible without a change on the
+site: its notifications (browser push only) and connecting Google Tasks (Google's sign-in for it needs a browser).
 
 - **Home-screen widget** (long-press the home screen → Widgets → MHS Today): a live clock, the block you're in,
   a live countdown and what's next. Resize it to show more or less. Long-press it → the pencil / Widget settings
@@ -10,8 +27,9 @@ schedule below.
   its own. It redraws itself at each bell, with no internet needed.
 - **Your classes**: signed in, it shows your own classes and lunch, as the site does. Signed out, the school's
   bell schedule.
-- **Offline**: the school calendar and your classes are saved on the phone and everything is worked out on the
-  phone. It refreshes when opened and every 6 hours in the background.
+- **Offline**: the school calendar and your classes are saved on the phone, so Simple mode and the widget work
+  with no connection, and every page keeps the copy it last loaded (it says "Offline · showing the copy saved…").
+  It refreshes when opened, on pull-down, and every 6 hours in the background.
 - **Options**: what's next, today's schedule, date, seconds, 24-hour clock, minutes-only, keep the screen on,
   color and background (black, the site's dark blue, light).
 
