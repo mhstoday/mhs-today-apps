@@ -11,7 +11,7 @@ server.
 | App | Folder | Status |
 |---|---|---|
 | Wear OS watch (Pixel Watch, Galaxy Watch 4+, …): app, tile, watch-face complication | [`wear/`](wear) | Done |
-| Android phone (Android 8+): the site's pages built in, Simple mode, home-screen widget | [`phone/`](phone) | Done (Friends, Groups next) |
+| Android phone (Android 8+): the site's pages built in, Simple mode, home-screen widget | [`phone/`](phone) | Done (lesson plans and Admin stay on the site) |
 | iPhone and Apple Watch | | Planned: needs a Mac (see [porting notes](docs/PORTING.md#apple-watch-most-students-needs-a-mac)) |
 | Garmin (Forerunner, Venu, Fenix…): app, glance, watch-face complication | `garmin/` | Planned (see [porting notes](docs/PORTING.md#garmin-forerunner-venu-fenix)) |
 
@@ -48,7 +48,18 @@ Needs JDK 21 and the Android SDK (platform 37.2).
 
 ## Signing in
 
-MHS Today signs in with Google only, and Google doesn't allow its sign-in inside apps' own web views, so the
-apps borrow a session from a browser where you're signed in: copy the `__Host-mhs_sid` cookie from
-mhstoday.com and paste it in (or send it over adb). Sessions last 60 days. If the site ever
-adds a "link a device" code, every app could use that instead.
+MHS Today signs in with Google only. The phone app has **Sign in with Google**: it starts the site's own
+sign-in, opens Google's page in a Chrome Custom Tab, and catches the redirect back to
+`https://mhstoday.com/auth/google/callback` (Android asks you once to let the app open mhstoday.com links).
+Sessions last 60 days. The other ways are still there, folded away under "Other ways to sign in":
+`tools/sign-in.sh` (sign in on a computer, sent over USB), or copying the `__Host-mhs_sid` cookie from a browser
+and pasting it in. The watch is signed in over adb.
+
+## Credits
+
+The apps' icon is mhstoday.com's M (`public/app-icon-512.png`), traced into a vector. MHS Today is
+licensed under the PolyForm Noncommercial License 1.0.0
+(<https://polyformproject.org/licenses/noncommercial/1.0.0>), and these apps are a free, noncommercial companion
+to it.
+
+Required Notice: Copyright (c) 2026 Lawson Fingland <itclub@mhsit.club> (https://github.com/coolguy1333)

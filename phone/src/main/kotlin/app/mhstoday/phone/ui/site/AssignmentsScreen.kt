@@ -339,7 +339,7 @@ private val REPORT_REASONS = listOf("mean" to "Mean or bullying", "inappropriate
 
 /** Report something someone else posted (admins look at it; they don't say who reported it). */
 @Composable
-fun ReportLink(kind: String, id: String, what: String, actions: Actions) {
+fun ReportLink(kind: String, id: String, what: String, actions: Actions, ref: JSONObject? = null) {
     var open by remember { mutableStateOf(false) }
     LinkButton("Report") { open = true }
     if (!open) return
@@ -360,7 +360,7 @@ fun ReportLink(kind: String, id: String, what: String, actions: Actions) {
         confirmButton = {
             TextButton(onClick = {
                 actions.run(then = { open = false }) {
-                    val r = send("POST", "/api/reports", JSONObject().put("kind", kind).put("ref", JSONObject().put("id", id)).put("reason", reason).put("note", note))
+                    val r = send("POST", "/api/reports", JSONObject().put("kind", kind).put("ref", ref ?: JSONObject().put("id", id)).put("reason", reason).put("note", note))
                     val already = (r as? JSONObject)?.optBoolean("already") == true
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                         actions.toast(if (already) "You already reported this. Admins will take a look." else "Thanks for telling us. Admins will take a look.")

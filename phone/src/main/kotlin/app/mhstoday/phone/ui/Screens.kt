@@ -27,6 +27,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -177,8 +179,14 @@ fun AccountScreen(snap: Snapshot, repo: Repo, onBack: () -> Unit) {
         } else {
             if (snap.signInEnded) Text("Your session ended. Sign in again to see your classes.", color = fg, fontSize = 16.sp)
             GoogleSection(fg) { message = it }
-            HorizontalDivider(Modifier.padding(vertical = 16.dp))
-            Text("Other ways (if the Google button doesn't work here)", color = fg.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
+            // the other ways stay folded away: Google is the way to sign in
+            var others by rememberSaveable { mutableStateOf(false) }
+            Spacer(Modifier.height(20.dp))
+            TextButton(onClick = { others = !others }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                Text(if (others) "Hide other ways ▴" else "Other ways to sign in ▾", color = fg.copy(alpha = 0.6f), fontSize = 13.sp)
+            }
+            if (others) {
+            Text("If the Google button doesn't work on this phone:", color = fg.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
             Text("With a computer and a USB cable", color = fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             for (step in listOf(
                 "1. Plug this phone into the computer (with USB debugging on).",
@@ -208,6 +216,7 @@ fun AccountScreen(snap: Snapshot, repo: Repo, onBack: () -> Unit) {
                     val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
                     if (text.isNullOrBlank()) message = "Nothing to paste: copy the session first." else link(text)
                 }) { Text("Paste and sign in", color = fg) }
+            }
             }
         }
         HorizontalDivider(Modifier.padding(vertical = 20.dp))
@@ -243,13 +252,13 @@ private fun GoogleSection(fg: androidx.compose.ui.graphics.Color, onMessage: (St
         OutlinedButton(onClick = { GoogleSignIn.openLinkSettings(context) }) { Text("Open the setting", color = fg) }
         Spacer(Modifier.height(8.dp))
     }
-    Button(enabled = allowed && !busy, onClick = {
+    Button(enabled = allowed && !busy, modifier = Modifier.fillMaxWidth().height(52.dp), onClick = {
         busy = true
         scope.launch {
             try { GoogleSignIn.start(context) } catch (e: Exception) { onMessage(e.message ?: "Google sign-in didn't start. Try again.") }
             busy = false
         }
-    }) { Text(if (busy) "Opening Google…" else "Sign in with Google") }
+    }) { Text(if (busy) "Opening Google…" else "Sign in with Google", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
     Text("Use your school Google account. Google's page opens in Chrome; when you're done, you're back here, signed in.",
         color = fg.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
 }

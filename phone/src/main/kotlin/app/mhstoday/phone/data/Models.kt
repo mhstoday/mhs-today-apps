@@ -73,6 +73,7 @@ data class Friend(
     val grade: Int?,
     val bio: String,
     val interests: List<String>,
+    val myLevel: String = "full", // what you share with them
 ) {
     fun lunchOn(letter: Char?): String? {
         if (letter == null) return null
@@ -92,6 +93,21 @@ data class Friend(
                 photo = o.str("photo"), pronouns = o.optString("pronouns"),
                 grade = if (o.isNull("grade")) null else o.optInt("grade").takeIf { it > 0 },
                 bio = o.optString("bio"), interests = o.optJSONArray("interests").strings(),
+                myLevel = o.optString("myLevel", "full"),
+            )
+        }
+    }
+}
+
+/** Someone who isn't (yet) a friend: a request, a search result, a suggestion. */
+data class Person(val id: String, val name: String, val grade: Int?, val avatar: Avatar, val status: String?, val mutual: Int, val sharedClasses: Int) {
+    companion object {
+        fun from(o: JSONObject): Person {
+            val a = o.optJSONObject("avatar")
+            return Person(
+                o.optString("id"), o.optString("name"), if (o.isNull("grade")) null else o.optInt("grade").takeIf { it > 0 },
+                Avatar(a?.optString("emoji") ?: "", a?.optString("color")?.ifEmpty { null } ?: "blue"),
+                o.str("status"), o.optInt("mutual"), o.optInt("sharedClasses"),
             )
         }
     }

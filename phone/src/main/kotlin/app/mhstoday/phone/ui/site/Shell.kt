@@ -19,6 +19,9 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.mhstoday.phone.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -69,9 +72,8 @@ fun SiteFrame(snap: Snapshot, tab: String, go: (String) -> Unit, content: @Compo
                 Modifier.fillMaxWidth().background(c.nav).statusBarsPadding().height(52.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(26.dp).background(Color(0xFFF8DD23), CircleShape), contentAlignment = Alignment.Center) {
-                    Text("M", color = Color(0xFF183890), fontWeight = FontWeight.Black, fontSize = 15.sp)
-                }
+                // the site's M, as in its top bar
+                Image(painterResource(R.drawable.logo_m), contentDescription = null, modifier = Modifier.size(width = 36.dp, height = 28.dp).clickable { go("today") })
                 Spacer(Modifier.size(8.dp))
                 Text("MHS Today", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f).clickable { go("today") })
                 if (snap.signedIn) Row(Modifier.clickable { go("profile") }, verticalAlignment = Alignment.CenterVertically) {
@@ -107,13 +109,21 @@ fun MoreScreen(snap: Snapshot, go: (String) -> Unit) {
         item { PageTitle("More") }
         item {
             SiteCard {
+                MoreRow("Friends", "Where your friends are, requests, your friend code") { go("friends") }
+                Divider()
+                MoreRow("Groups", "Clubs, sports and student groups: boards, polls, events") { go("groups") }
+                Divider()
                 MoreRow("Lunch", "Today's menu and who shares your lunch") { go("lunch") }
+                Divider()
+                MoreRow("Links", "Tools and important school links") { go("links") }
                 Divider()
                 MoreRow("Simple mode", "A big clock and the time left, offline too") { go("simple") }
                 Divider()
                 MoreRow("Profile", "Your profile, privacy and calendar links") { go("profile") }
                 Divider()
                 MoreRow("My classes", "Your classes by color block, and your lunch") { go("classes") }
+                Divider()
+                MoreRow("Feedback", "Report a bug, share an idea, see the answers") { go("feedback") }
             }
         }
         item {
@@ -127,7 +137,7 @@ fun MoreScreen(snap: Snapshot, go: (String) -> Unit) {
         }
         item {
             SiteCard {
-                Muted("Friends, Groups, Links and Feedback come in the next update; until then they're on mhstoday.com.", size = 13.sp)
+                Muted("Lesson plans and the Admin page are still on mhstoday.com.", size = 13.sp)
                 Muted("MHS Today ${BuildConfig.VERSION_NAME} · an independent student project · not endorsed by MHS", size = 12.sp)
             }
         }

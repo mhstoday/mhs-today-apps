@@ -15,11 +15,17 @@ app, not a web page in a frame:
 - **Profile**: name, avatar, pronouns, grade, bio, interests; privacy; calendar links; school calendars; delete
   your account. **My classes**: every block, teacher, room and lunch, the rotation, and "Fill in from Infinite
   Campus".
+- **Friends**: where each friend is right now and their lunch, requests, what each friend can see, your friend
+  code (copy, share an invite, new code), add by code or by name, people you may know.
+- **Groups**: clubs, sports and student groups: search, join or ask to join, start a group; each group's board
+  (posts, replies, announcements), polls, events and members; leaders accept requests, edit the group, invite
+  a staff advisor.
+- **Links**: the tools and important school links; suggest a tool. **Feedback**: send a bug, idea or question and
+  read the answers.
 - **Simple mode**: the date and day letter, a big clock, the block you're in, a second-by-second countdown and
   what's next, with the day's bell schedule.
 
-Coming next: Friends, Groups, Links, Feedback (on mhstoday.com until then). Not possible without a change on the
-site: its notifications (browser push only) and connecting Google Tasks (Google's sign-in for it needs a browser).
+Still on mhstoday.com: lesson plans (teachers) and the Admin page. Not possible without a change on the site: its notifications (browser push only) and connecting Google Tasks (Google's sign-in for it needs a browser).
 
 - **Home-screen widget** (long-press the home screen → Widgets → MHS Today): a live clock, the block you're in,
   a live countdown and what's next. Resize it to show more or less. Long-press it → the pencil / Widget settings

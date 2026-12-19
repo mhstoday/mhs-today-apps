@@ -29,6 +29,11 @@ import app.mhstoday.phone.ui.site.AssignmentsScreen
 import app.mhstoday.phone.ui.site.CalendarScreen
 import app.mhstoday.phone.ui.site.ClassesScreen
 import app.mhstoday.phone.ui.site.EventsScreen
+import app.mhstoday.phone.ui.site.FeedbackScreen
+import app.mhstoday.phone.ui.site.FriendsScreen
+import app.mhstoday.phone.ui.site.GroupScreen
+import app.mhstoday.phone.ui.site.GroupsScreen
+import app.mhstoday.phone.ui.site.LinksScreen
 import app.mhstoday.phone.ui.site.LunchScreen
 import app.mhstoday.phone.ui.site.MoreScreen
 import app.mhstoday.phone.ui.site.ProfileScreen
@@ -112,7 +117,12 @@ class MainActivity : ComponentActivity() {
                             "profile" -> ProfileScreen(snap, ::go)
                             "classes" -> ClassesScreen(snap, ::go)
                             "more" -> MoreScreen(snap, ::go)
-                            else -> TodayScreen(snap, ::go)
+                            "friends" -> FriendsScreen(snap, ::go)
+                            "groups" -> GroupsScreen(snap, ::go)
+                            "links" -> LinksScreen(snap, ::go)
+                            "feedback" -> FeedbackScreen(snap, ::go)
+                            else -> if (screen.startsWith("group:")) GroupScreen(snap, screen.removePrefix("group:"), ::go, back)
+                                else TodayScreen(snap, ::go)
                         }
                     }
                 }
@@ -128,6 +138,6 @@ class MainActivity : ComponentActivity() {
         const val WIDGET = "widget-options"
         const val ACCOUNT = "account"
         private val TABS = setOf(TODAY, "assignments", "events", "calendar", "more")
-        private val SIGNED_IN_ONLY = setOf("assignments", "events", "calendar", "lunch", "profile", "classes", "more")
+        private val SIGNED_IN_ONLY = setOf("assignments", "events", "calendar", "lunch", "profile", "classes", "more", "friends", "groups", "feedback")
     }
 }
