@@ -40,7 +40,7 @@ data class DayInfo(
 
 class SchoolCalendar(
     val tz: String,
-    private val letterFixes: List<LetterFix>,
+    val letterFixes: List<LetterFix>,
     private val noSchool: Map<String, String>,
     private val types: Map<String, String>,
     private val weekdayTypes: Map<String, String>,

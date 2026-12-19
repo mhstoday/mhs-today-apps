@@ -23,7 +23,8 @@ object Api {
 
     class HttpError(val status: Int, message: String) : IOException(message)
 
-    private fun request(method: String, path: String, token: String?): JSONObject {
+    /** The raw answer to [method] [path] (with [body], JSON, for POST/PUT/DELETE): its JSON text. */
+    fun send(method: String, path: String, token: String?, body: String? = null): String {
         val conn = URL(BASE + path).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
@@ -35,20 +36,31 @@ object Api {
             conn.setRequestProperty("X-Requested-With", "mhs") // what the site's pages send (its CSRF check)
             conn.setRequestProperty("User-Agent", userAgent)
             if (token != null) conn.setRequestProperty("Cookie", "$COOKIE=$token")
-            if (method == "POST") {
+            if (method != "GET") {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json")
-                conn.outputStream.use { it.write("{}".toByteArray()) }
+                conn.outputStream.use { it.write((body ?: "{}").toByteArray()) }
             }
             val status = conn.responseCode
-            val body = (if (status in 200..299) conn.inputStream else conn.errorStream)?.use { it.bufferedReader().readText() } ?: ""
-            val json = try { if (body.isBlank()) JSONObject() else JSONObject(body) } catch (_: Exception) { JSONObject() }
-            if (status !in 200..299) throw HttpError(status, json.optString("error").ifEmpty { "Something went wrong ($status)" })
-            return json
+            val text = (if (status in 200..299) conn.inputStream else conn.errorStream)?.use { it.bufferedReader().readText() } ?: ""
+            if (status !in 200..299) {
+                val msg = try { JSONObject(text).optString("error") } catch (_: Exception) { "" }
+                throw HttpError(status, msg.ifEmpty { "Something went wrong ($status)" })
+            }
+            return text
         } finally {
             conn.disconnect()
         }
     }
+
+    /** [send], read as JSON: a JSONObject, a JSONArray, or JSONObject.NULL for an empty answer. */
+    fun call(method: String, path: String, token: String?, body: String? = null): Any {
+        val text = send(method, path, token, body)
+        return if (text.isBlank()) JSONObject.NULL else org.json.JSONTokener(text).nextValue()
+    }
+
+    private fun request(method: String, path: String, token: String?): JSONObject =
+        (try { call(method, path, token) } catch (_: org.json.JSONException) { null }) as? JSONObject ?: JSONObject()
 
     fun calendar(): JSONObject = request("GET", "/api/calendar", null)
     fun me(token: String?): JSONObject = request("GET", "/api/me", token)

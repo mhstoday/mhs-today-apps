@@ -176,6 +176,23 @@ class Repo private constructor(private val context: Context) {
         changed()
     }
 
+    /** The session itself, for showing the site signed in as you (the phone app's web view). */
+    val session: String? get() = token
+
+    /** Your classes as the site just saved them (My classes, in the phone app): Simple mode and the widget follow at once. */
+    suspend fun classesSaved(classes: JSONObject) = withContext(Dispatchers.IO) {
+        lock.withLock { if (token != null) writeAtomic(classesFile, classes.toString()) }
+        _state.value = load().copy(syncing = _state.value.syncing)
+        changed()
+    }
+
+    /** The site answered "sign in" (401) to a page: the session is over. */
+    suspend fun sessionEnded() = withContext(Dispatchers.IO) {
+        lock.withLock { if (token != null) forget(ended = true) }
+        _state.value = load()
+        changed()
+    }
+
     private fun forget(ended: Boolean) {
         prefs.edit().remove(KEY_TOKEN).remove(KEY_NAME).putBoolean(KEY_ENDED, ended).apply()
         classesFile.delete()

@@ -163,7 +163,7 @@ class SimpleWidget : AppWidgetProvider() {
                 "light" -> R.drawable.widget_bg_light
                 else -> R.drawable.widget_bg_black
             })
-            val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(MainActivity.EXTRA_SCREEN, MainActivity.SIMPLE)
             v.setOnClickPendingIntent(
                 android.R.id.background,
                 PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),

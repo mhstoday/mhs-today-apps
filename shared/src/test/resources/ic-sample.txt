@@ -1,0 +1,29 @@
+Day: A
+* Period Yellow
+[Criminal Justice](https://x)
+7:30 AM - 8:32 AM
+Teacher: Smith, John
+Room: 227
+Period Red
+English 10 Honors
+Teacher: O'Brien, Kate
+Room: 101
+Period Pink
+Chemistry
+Teacher: Juárez, Ana
+Period Green
+US History
+Teacher: Lopez-Wienke, Sam
+Room: 12
+Lunch: B 11:31-11:56 Adv 11:41-12:06
+Period ADV
+Advisory
+Teacher: Doe, Jane
+Room: 5
+Day: B
+Period Yellow
+Something Else
+Period Blue
+Spanish 2
+Teacher: Garcia
+Lunch: C 12:06-12:31

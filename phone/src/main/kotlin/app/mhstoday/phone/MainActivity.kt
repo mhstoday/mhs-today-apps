@@ -7,12 +7,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,9 +25,23 @@ import app.mhstoday.phone.ui.MhsTheme
 import app.mhstoday.phone.ui.OptionsScreen
 import app.mhstoday.phone.ui.SimpleScreen
 import app.mhstoday.phone.ui.WidgetOptionsScreen
+import app.mhstoday.phone.ui.site.AssignmentsScreen
+import app.mhstoday.phone.ui.site.CalendarScreen
+import app.mhstoday.phone.ui.site.ClassesScreen
+import app.mhstoday.phone.ui.site.EventsScreen
+import app.mhstoday.phone.ui.site.LunchScreen
+import app.mhstoday.phone.ui.site.MoreScreen
+import app.mhstoday.phone.ui.site.ProfileScreen
+import app.mhstoday.phone.ui.site.SiteFrame
+import app.mhstoday.phone.ui.site.SiteTheme
+import app.mhstoday.phone.ui.site.TodayScreen
+import app.mhstoday.phone.ui.site.tabsFor
 import kotlinx.coroutines.launch
 
-/** Simple mode, its Options, the widget's options and the account: four screens, Back goes home. */
+/**
+ * MHS Today: the site's pages, built into the app (Today, Assignments, Events, Calendar, Lunch, Profile,
+ * My classes), and Simple mode with its options and the widget's. Back goes back a page, then to Today.
+ */
 class MainActivity : ComponentActivity() {
     private val requested = mutableStateOf<String?>(null)
 
@@ -41,23 +58,63 @@ class MainActivity : ComponentActivity() {
         setContent {
             val snap by repo.state.collectAsStateWithLifecycle()
             val scope = rememberCoroutineScope()
-            var screen by rememberSaveable { mutableStateOf(SIMPLE) }
-            requested.value?.let { screen = it; requested.value = null }
-            // fresh data each time the app comes back (the saved copy shows meanwhile, or offline)
+            // the pages visited, most recent last: Back goes back through them
+            var stack by rememberSaveable { mutableStateOf(listOf(TODAY)) }
+            val screen = stack.last()
+            fun go(to: String) {
+                stack = when {
+                    to == screen -> stack
+                    to in TABS -> listOf(to) // a tab starts afresh
+                    else -> stack + to
+                }
+            }
+            requested.value?.let { go(it); requested.value = null }
+            // fresh calendar and classes each time the app comes back (the saved copy shows meanwhile, or offline)
             LifecycleEventEffect(Lifecycle.Event.ON_START) { scope.launch { repo.sync() } }
-            // "Keep screen on", while Simple mode is showing (the site does this on classroom screens)
+            // signed out (here or because the session ended): pages for signed-in people go back to Today
+            LaunchedEffect(snap.signedIn) { if (!snap.signedIn && screen in SIGNED_IN_ONLY) stack = listOf(TODAY) }
+
             val keepOn = snap.options.keepAwake && screen == SIMPLE
             DisposableEffect(keepOn) {
                 if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
             }
-            BackHandler(enabled = screen != SIMPLE) { screen = if (screen == WIDGET) OPTIONS else SIMPLE }
-            MhsTheme(snap.options) {
-                when (screen) {
-                    OPTIONS -> OptionsScreen(snap, repo, onWidgetOptions = { screen = WIDGET }, onBack = { screen = SIMPLE })
-                    WIDGET -> WidgetOptionsScreen(snap, repo, onBack = { screen = OPTIONS })
-                    ACCOUNT -> AccountScreen(snap, repo, onBack = { screen = SIMPLE })
-                    else -> SimpleScreen(snap, onOptions = { screen = OPTIONS }, onAccount = { screen = ACCOUNT })
+            val simpleScreens = screen in setOf(SIMPLE, OPTIONS, WIDGET, ACCOUNT)
+            val dark = isSystemInDarkTheme()
+            LaunchedEffect(simpleScreens, snap.options.theme, dark) {
+                val c = WindowCompat.getInsetsController(window, window.decorView)
+                if (simpleScreens) { c.isAppearanceLightStatusBars = snap.options.theme == "light"; c.isAppearanceLightNavigationBars = snap.options.theme == "light" }
+                else { c.isAppearanceLightStatusBars = false; c.isAppearanceLightNavigationBars = !dark } // the blue bar on top
+            }
+            BackHandler(enabled = stack.size > 1 || screen != TODAY) {
+                stack = if (stack.size > 1) stack.dropLast(1) else listOf(TODAY)
+            }
+            val back = { stack = if (stack.size > 1) stack.dropLast(1) else listOf(TODAY) }
+
+            if (simpleScreens) {
+                MhsTheme(snap.options) {
+                    when (screen) {
+                        OPTIONS -> OptionsScreen(snap, repo, onWidgetOptions = { go(WIDGET) }, onBack = back)
+                        WIDGET -> WidgetOptionsScreen(snap, repo, onBack = back)
+                        ACCOUNT -> AccountScreen(snap, repo, onBack = back)
+                        else -> SimpleScreen(snap, onOptions = { go(OPTIONS) }, onAccount = { go(ACCOUNT) })
+                    }
+                }
+            } else {
+                SiteTheme {
+                    val tab = stack.firstOrNull { it in tabsFor(snap.signedIn).map { t -> t.first } } ?: TODAY
+                    SiteFrame(snap, tab, ::go) {
+                        when (screen) {
+                            "assignments" -> AssignmentsScreen(snap, ::go)
+                            "events" -> EventsScreen(snap, ::go)
+                            "calendar" -> CalendarScreen(snap, ::go)
+                            "lunch" -> LunchScreen(snap, ::go)
+                            "profile" -> ProfileScreen(snap, ::go)
+                            "classes" -> ClassesScreen(snap, ::go)
+                            "more" -> MoreScreen(snap, ::go)
+                            else -> TodayScreen(snap, ::go)
+                        }
+                    }
                 }
             }
         }
@@ -65,9 +122,12 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_SCREEN = "screen"
+        const val TODAY = "today"
         const val SIMPLE = "simple"
         const val OPTIONS = "options"
         const val WIDGET = "widget-options"
         const val ACCOUNT = "account"
+        private val TABS = setOf(TODAY, "assignments", "events", "calendar", "more")
+        private val SIGNED_IN_ONLY = setOf("assignments", "events", "calendar", "lunch", "profile", "classes", "more")
     }
 }
