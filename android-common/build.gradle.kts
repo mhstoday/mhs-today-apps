@@ -1,5 +1,5 @@
 // What the Android apps (watch and phone) share on top of :shared: the copy of the calendar and your
-// classes kept on the device (Repo), the background sync, and signing in (pasted, or over adb).
+// classes kept on the device (Repo), the background sync, and signing in (pasted, over adb, or from the other device).
 plugins {
     alias(libs.plugins.android.library)
 }
@@ -25,4 +25,5 @@ dependencies {
     api(project(":shared"))
     implementation(libs.core.ktx)
     implementation(libs.work.runtime)
+    implementation(libs.play.services.wearable) // signing in on the phone signs the watch in too (SessionSync)
 }

@@ -12,8 +12,9 @@ import kotlinx.coroutines.launch
  * Signs the app in from a computer, over adb. Google sign-in can't happen inside the app, so you sign in
  * to mhstoday.com on the computer and hand the app that session (the action is the app's ID + ".LINK"):
  *
- *   adb shell am broadcast -a app.mhstoday.watch.LINK -p app.mhstoday.watch --es token <value>
  *   adb shell am broadcast -a app.mhstoday.phone.LINK -p app.mhstoday.phone --es token <value>
+ *
+ * (on the phone or the watch: both apps are app.mhstoday.phone, and signing one in signs the other in too)
  *
  * (wear/tools/link-watch.sh does this). Only adb can send it: the receiver needs the DUMP permission,
  * which the shell has and other apps don't. adb prints the answer ("Signed in as …" or what went wrong).

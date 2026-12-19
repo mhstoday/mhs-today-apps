@@ -15,5 +15,15 @@
                 <action android:name="${applicationId}.LINK" />
             </intent-filter>
         </receiver>
+
+        <!-- Signed in or out on the other device (phone or watch): the same here (SessionSync). -->
+        <service
+            android:name="app.mhstoday.common.SessionSync$Listener"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/session" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

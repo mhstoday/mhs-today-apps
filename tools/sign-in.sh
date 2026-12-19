@@ -22,10 +22,12 @@ serial=""; pkg=""
 choices=()
 while read -r s state; do
   [ "$state" = "device" ] || continue
+  # (both apps are app.mhstoday.phone since phone 2.3 / watch 1.4; app.mhstoday.watch is the old watch app)
+  kind=phone; adb -s "$s" shell getprop ro.build.characteristics 2>/dev/null | grep -q watch && kind=watch
   for p in app.mhstoday.phone app.mhstoday.watch; do
     if adb -s "$s" shell pm path "$p" 2>/dev/null | grep -q package:; then
-      kind=phone; [ "$p" = app.mhstoday.watch ] && kind=watch
       if [ -z "$want" ] || [ "$want" = "$kind" ]; then choices+=("$s $p $kind"); fi
+      break
     fi
   done
 done < <(adb devices | tail -n +2)

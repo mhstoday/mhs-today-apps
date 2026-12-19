@@ -35,7 +35,12 @@ It runs on Wear OS 3 and newer: Pixel Watch, Galaxy Watch 4 and newer, and other
 
 ## Sign in
 
-MHS Today signs in with Google only, which a watch can't show, so the watch borrows a session from a browser:
+**The easy way: sign in on the [phone app](../phone).** The watch signs in too, by itself, and signing out on either
+signs both out (over the watch's connection to the phone; both apps are `app.mhstoday.phone` for that, so watch
+1.4 replaced the old `app.mhstoday.watch` app: uninstall that one, and add the tile and complication again).
+
+Without the phone app: MHS Today signs in with Google only, which a watch can't show, so the watch borrows a
+session from a browser:
 
 1. In a private/incognito window on your computer, sign in at mhstoday.com.
 2. DevTools (F12) → Application → Cookies → `https://mhstoday.com` → copy the value of `__Host-mhs_sid`.
@@ -43,7 +48,7 @@ MHS Today signs in with Google only, which a watch can't show, so the watch borr
 4. With the watch on adb: `wear/tools/link-watch.sh` and paste the value. It answers `Signed in as …`.
 
 You can also type the value on the watch (Sign in → Type session). Sessions last 60 days. **Sign out** on the
-watch ends the session on the site too.
+watch ends the session on the site too, and signs the phone app out.
 
 ## Build
 

@@ -103,7 +103,9 @@ class Repo private constructor(private val context: Context) {
     }
 
     /** Fetches the calendar (and your classes when signed in). Keeps the saved copy when offline. */
-    suspend fun sync(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun sync(catchUp: Boolean = true): Boolean = withContext(Dispatchers.IO) {
+        // signed in or out on the other device (phone or watch) meanwhile: the same here first
+        if (catchUp) SessionSync.catchUp(context, this@Repo)
         lock.withLock {
             _state.value = _state.value.copy(syncing = true)
             val ok = try {
@@ -154,8 +156,11 @@ class Repo private constructor(private val context: Context) {
         data class Failed(val message: String) : LinkResult()
     }
 
-    /** Signs the watch in with a session from the site (checked with /api/me first). */
-    suspend fun link(input: String?): LinkResult = withContext(Dispatchers.IO) {
+    /**
+     * Signs in with a session from the site (checked with /api/me first). [share]: sign the other device
+     * (phone or watch) in too; false when the session came from it.
+     */
+    suspend fun link(input: String?, share: Boolean = true): LinkResult = withContext(Dispatchers.IO) {
         val t = Api.cleanToken(input) ?: return@withContext LinkResult.Failed("That doesn't look like an MHS Today session.")
         val user = try { Api.me(t).optJSONObject("user") } catch (e: IOException) {
             return@withContext LinkResult.Failed("Can't reach mhstoday.com: ${e.message}")
@@ -164,12 +169,19 @@ class Repo private constructor(private val context: Context) {
             prefs.edit().putString(KEY_TOKEN, t).putString(KEY_NAME, displayName(user)).putBoolean(KEY_ENDED, false).apply()
             classesFile.delete()
         }
-        sync()
+        if (share) SessionSync.publish(context, t)
+        sync(catchUp = false)
         LinkResult.Linked(displayName(user))
     }
 
-    /** Signs out: ends the session on the site too (when it can be reached) and forgets your classes. */
+    /** Signs out: ends the session on the site too (when it can be reached), forgets your classes, and signs the other device out. */
     suspend fun signOut() = withContext(Dispatchers.IO) {
+        signedOutElsewhere()
+        SessionSync.publish(context, null)
+    }
+
+    /** Signed out (here, or on the other device): ends this session on the site too and forgets your classes. */
+    suspend fun signedOutElsewhere() = withContext(Dispatchers.IO) {
         token?.let { t -> try { Api.logout(t) } catch (_: Exception) { /* offline: the session runs out by itself */ } }
         lock.withLock { forget(ended = false) }
         _state.value = load()

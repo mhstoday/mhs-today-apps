@@ -51,7 +51,9 @@ Needs JDK 21 and the Android SDK (platform 37.2).
 MHS Today signs in with Google only. The phone app has **Sign in with Google**: it starts the site's own
 sign-in, opens Google's page in a Chrome Custom Tab, and catches the redirect back to
 `https://mhstoday.com/auth/google/callback` (Android asks you once to let the app open mhstoday.com links).
-Sessions last 60 days. The other ways are still there, folded away under "Other ways to sign in":
+The phone app and the watch app stay signed in together: signing in or out on one does the same on the
+other, over the watch's own connection to the phone (Google's Wearable Data Layer, which only connects apps with
+the same ID and signing key, so both apps are `app.mhstoday.phone`). Sessions last 60 days. The other ways are still there, folded away under "Other ways to sign in":
 `tools/sign-in.sh` (sign in on a computer, sent over USB), or copying the `__Host-mhs_sid` cookie from a browser
 and pasting it in. The watch is signed in over adb.
 

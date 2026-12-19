@@ -229,7 +229,7 @@ fun AccountScreen(snap: Snapshot, repo: Repo, onBack: () -> Unit) {
             OutlinedButton(enabled = !busy, onClick = {
                 busy = true; scope.launch { repo.signOut(); message = "Signed out"; busy = false }
             }) { Text("Sign out", color = fg) }
-            Text("Signing out here ends this session on mhstoday.com too.", color = fg.copy(alpha = 0.6f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("Signing out here signs your watch out too, and ends the session on mhstoday.com.", color = fg.copy(alpha = 0.6f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

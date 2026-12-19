@@ -10,11 +10,13 @@ android {
     }
 
     defaultConfig {
+        // The watch app has this ID too: the phone and the watch only talk to each other (signing in on one
+        // signs the other in, see SessionSync) when both apps have the same ID and signing key.
         applicationId = "app.mhstoday.phone"
         minSdk = 26 // Android 8
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.2.0"
+        versionCode = 5
+        versionName = "2.3.0"
     }
 
     signingConfigs {

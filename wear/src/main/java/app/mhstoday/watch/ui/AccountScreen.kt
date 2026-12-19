@@ -69,8 +69,8 @@ fun AccountScreen(snap: Snapshot, repo: Repo) {
                 item {
                     Text(
                         (if (snap.signInEnded) "Your session ended. " else "") +
-                            "Sign in to mhstoday.com on a computer, then send the watch your session with adb " +
-                            "(wear/tools/link-watch.sh), or type it here.",
+                            "Sign in on the MHS Today phone app: the watch signs in too. " +
+                            "Or send the watch a session with adb (wear/tools/link-watch.sh), or type it here.",
                         textAlign = TextAlign.Center, fontSize = 12.sp,
                     )
                 }

@@ -10,11 +10,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.mhstoday.watch"
+        // The phone app's ID: the phone and the watch only talk to each other (signing in on one signs the
+        // other in, see SessionSync) when both apps have the same ID and signing key. (1.3 and older were
+        // app.mhstoday.watch: a separate app, uninstall it.)
+        applicationId = "app.mhstoday.phone"
         minSdk = 30 // Wear OS 3: every Pixel Watch
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.3.2"
+        versionCode = 9
+        versionName = "1.4.0"
     }
 
     signingConfigs {
