@@ -2,6 +2,8 @@ package app.mhstoday.phone
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
+import app.mhstoday.phone.data.Demo
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -61,7 +63,10 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) requested.value = intent?.getStringExtra(EXTRA_SCREEN)
         val repo = Repo.get(this)
         setContent {
-            val snap by repo.state.collectAsStateWithLifecycle()
+            val saved by repo.state.collectAsStateWithLifecycle()
+            // the preview build: signed in as the sample student
+            val context = LocalContext.current
+            val snap = if (Demo.on) saved.copy(signedIn = true, userName = Demo.name(context), classes = Demo.classes(context)) else saved
             val scope = rememberCoroutineScope()
             // the pages visited, most recent last: Back goes back through them
             var stack by rememberSaveable { mutableStateOf(listOf(TODAY)) }

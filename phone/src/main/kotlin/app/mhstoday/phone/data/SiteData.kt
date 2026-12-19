@@ -20,6 +20,7 @@ import java.security.MessageDigest
 class SiteData private constructor(context: Context) {
     private val repo = Repo.get(context)
     private val dir = File(context.filesDir, "site")
+    private val app = context.applicationContext
 
     class NotSignedIn : IOException("Sign in to see this.")
 
@@ -27,6 +28,7 @@ class SiteData private constructor(context: Context) {
     class Result(val value: Any, val savedAt: Long?)
 
     suspend fun get(path: String): Result = withContext(Dispatchers.IO) {
+        if (Demo.on) Demo.get(app, path)?.let { return@withContext Result(it, null) }
         val token = repo.session
         val f = file(path)
         try {
@@ -50,6 +52,7 @@ class SiteData private constructor(context: Context) {
 
     /** A change (POST, PUT, DELETE): needs the connection. */
     suspend fun send(method: String, path: String, body: JSONObject? = null): Any = withContext(Dispatchers.IO) {
+        if (Demo.on) return@withContext JSONObject() // the preview: nothing is sent
         val token = repo.session ?: throw NotSignedIn()
         try {
             parse(Api.send(method, path, token, body?.toString()))

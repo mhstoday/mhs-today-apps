@@ -17,6 +17,7 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "2.3.0"
+        buildConfigField("boolean", "DEMO", "false")
     }
 
     signingConfigs {
@@ -31,6 +32,17 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // "MHS Today (preview)": signed in as a made-up student with sample data (data/Demo.kt), installed
+        // next to the real app, to see every page without an account
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            buildConfigField("boolean", "DEMO", "true")
+            isMinifyEnabled = false
+            isShrinkResources = false
+            matchingFallbacks += "release"
         }
     }
     compileOptions {
