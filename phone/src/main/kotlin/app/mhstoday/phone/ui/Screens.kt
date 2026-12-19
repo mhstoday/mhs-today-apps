@@ -43,6 +43,9 @@ import androidx.compose.ui.unit.sp
 import app.mhstoday.common.Options
 import app.mhstoday.common.Repo
 import app.mhstoday.common.Snapshot
+import app.mhstoday.phone.auth.GoogleSignIn
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.launch
 
 /** A settings-style page: a Back button and a title over a scrolling column. */
@@ -173,16 +176,22 @@ fun AccountScreen(snap: Snapshot, repo: Repo, onBack: () -> Unit) {
             )
         } else {
             if (snap.signInEnded) Text("Your session ended. Sign in again to see your classes.", color = fg, fontSize = 16.sp)
-            Text(
-                "MHS Today signs in with Google, which can't happen inside an app, so the app uses your session " +
-                    "from a browser where you're signed in:",
-                color = fg, fontSize = 15.sp, modifier = Modifier.padding(vertical = 8.dp),
-            )
+            GoogleSection(fg) { message = it }
+            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+            Text("Other ways (if the Google button doesn't work here)", color = fg.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text("With a computer and a USB cable", color = fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            for (step in listOf(
+                "1. Plug this phone into the computer (with USB debugging on).",
+                "2. On the computer, run tools/sign-in.sh from the MHS Today apps.",
+                "3. Sign in with Google in the window that opens. It closes by itself, and this phone is signed in.",
+            )) Text(step, color = fg.copy(alpha = 0.85f), fontSize = 15.sp, modifier = Modifier.padding(vertical = 2.dp))
+            Spacer(Modifier.height(12.dp))
+            Text("Or copy and paste", color = fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             for (step in listOf(
                 "1. On a computer, open a private window and sign in at mhstoday.com.",
                 "2. Press F12 → Storage (Firefox) or Application (Chrome) → Cookies → https://mhstoday.com.",
-                "3. Copy the value of __Host-mhs_sid, and get it to this phone (or use adb: see the README).",
-                "4. Close the window without signing out, and paste the value here.",
+                "3. Copy the value of __Host-mhs_sid and get it to this phone (a note to yourself, say).",
+                "4. Close the window without signing out. Copy the value on this phone, then tap Paste and sign in.",
             )) Text(step, color = fg.copy(alpha = 0.85f), fontSize = 15.sp, modifier = Modifier.padding(vertical = 2.dp))
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
@@ -214,4 +223,33 @@ fun AccountScreen(snap: Snapshot, repo: Repo, onBack: () -> Unit) {
             Text("Signing out here ends this session on mhstoday.com too.", color = fg.copy(alpha = 0.6f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
+}
+
+/** "Sign in with Google" (see GoogleSignIn), and the one-time setting it needs on Android 12 and newer. */
+@Composable
+private fun GoogleSection(fg: androidx.compose.ui.graphics.Color, onMessage: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var allowed by remember { mutableStateOf(GoogleSignIn.linksAllowed(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = GoogleSignIn.linksAllowed(context) }
+    var busy by remember { mutableStateOf(false) }
+    if (!allowed) {
+        Text("First, one setting (once)", color = fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Google sends you back to mhstoday.com after signing in. Let MHS Today open that link: tap Open the setting, " +
+                "then Add link, tick mhstoday.com, tap Add, and come back here.",
+            color = fg.copy(alpha = 0.85f), fontSize = 15.sp, modifier = Modifier.padding(vertical = 4.dp),
+        )
+        OutlinedButton(onClick = { GoogleSignIn.openLinkSettings(context) }) { Text("Open the setting", color = fg) }
+        Spacer(Modifier.height(8.dp))
+    }
+    Button(enabled = allowed && !busy, onClick = {
+        busy = true
+        scope.launch {
+            try { GoogleSignIn.start(context) } catch (e: Exception) { onMessage(e.message ?: "Google sign-in didn't start. Try again.") }
+            busy = false
+        }
+    }) { Text(if (busy) "Opening Google…" else "Sign in with Google") }
+    Text("Use your school Google account. Google's page opens in Chrome; when you're done, you're back here, signed in.",
+        color = fg.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
 }

@@ -49,7 +49,7 @@ import java.util.Locale
  * a second-by-second countdown and what's next, then the day's bell schedule.
  */
 @Composable
-fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit) {
+fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit, onHome: () -> Unit) {
     val o = snap.options
     val fg = foreground(o.theme)
     val accent = accentColor(o.accent, o.theme)
@@ -72,7 +72,10 @@ fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         ) {
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    // back to the rest of the app (Today, Assignments, Events…)
+                    OutlinedButton(onClick = onHome) { Text("‹ MHS Today", color = fg) }
+                    Spacer(Modifier.weight(1f))
                     OutlinedButton(onClick = onOptions) { Text("Options", color = fg) }
                     Spacer(Modifier.width(8.dp))
                     OutlinedButton(onClick = onAccount) { Text(if (snap.signedIn) "Account" else "Sign in", color = fg) }

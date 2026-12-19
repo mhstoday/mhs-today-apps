@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
                         OPTIONS -> OptionsScreen(snap, repo, onWidgetOptions = { go(WIDGET) }, onBack = back)
                         WIDGET -> WidgetOptionsScreen(snap, repo, onBack = back)
                         ACCOUNT -> AccountScreen(snap, repo, onBack = back)
-                        else -> SimpleScreen(snap, onOptions = { go(OPTIONS) }, onAccount = { go(ACCOUNT) })
+                        else -> SimpleScreen(snap, onOptions = { go(OPTIONS) }, onAccount = { go(ACCOUNT) }, onHome = { stack = listOf(TODAY) })
                     }
                 }
             } else {

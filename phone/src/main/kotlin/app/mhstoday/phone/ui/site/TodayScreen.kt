@@ -358,7 +358,7 @@ private fun ScheduleCard(m: TodayModel, go: (String) -> Unit) {
                 Modifier.fillMaxWidth().background(if (now) site.current else Color.Transparent, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 6.dp),
             ) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Column(Modifier.width(112.dp)) {
+                    Column(Modifier.width(134.dp)) {
                         Strong(p.label, size = 14.sp)
                         Muted("${Fmt.time(p.start)} – ${Fmt.time(p.end)}", size = 12.sp)
                         p.note?.let { Muted("${it.text} until ${Fmt.time(it.end)}", size = 11.sp) }

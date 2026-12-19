@@ -1,4 +1,5 @@
 [versions]
+browser = "1.10.0"
 agp = "9.5.3"
 kotlin = "2.4.21"
 composeBom = "2026.12.00"
@@ -16,6 +17,7 @@ junit = "4.13.2"
 orgJson = "20250517"
 
 [libraries]
+browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 compose-ui = { group = "androidx.compose.ui", name = "ui" }
 compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
