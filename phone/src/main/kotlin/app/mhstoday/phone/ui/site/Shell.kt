@@ -19,6 +19,15 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import app.mhstoday.phone.data.User
 import app.mhstoday.phone.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
@@ -65,6 +74,8 @@ else listOf("today" to "Today", "simple" to "Simple", "account" to "Sign in")
 @Composable
 fun SiteFrame(snap: Snapshot, tab: String, go: (String) -> Unit, content: @Composable () -> Unit) {
     val c = site
+    var more by remember { mutableStateOf(false) }
+    if (more) MoreSheet(snap, go) { more = false }
     Scaffold(
         containerColor = c.bg,
         topBar = {
@@ -85,7 +96,7 @@ fun SiteFrame(snap: Snapshot, tab: String, go: (String) -> Unit, content: @Compo
             NavigationBar(containerColor = c.card, tonalElevation = 0.dp) {
                 for ((key, label) in tabsFor(snap.signedIn)) NavigationBarItem(
                     selected = key == tab,
-                    onClick = { go(key) },
+                    onClick = { if (key == "more") more = true else go(key) },
                     icon = { Icon(siteIcon(key), contentDescription = null, modifier = Modifier.size(22.dp)) },
                     label = { Text(label, fontSize = 11.sp, maxLines = 1) },
                     colors = NavigationBarItemDefaults.colors(
@@ -102,51 +113,38 @@ fun SiteFrame(snap: Snapshot, tab: String, go: (String) -> Unit, content: @Compo
 private fun Box(modifier: Modifier, contentAlignment: Alignment = Alignment.TopStart, content: @Composable () -> Unit) =
     androidx.compose.foundation.layout.Box(modifier, contentAlignment = contentAlignment) { content() }
 
-/** More: the rest of the app (the site's "More" sheet). */
+/** More: the rest of the app, in a sheet that slides up (the site's "More" sheet on phones). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MoreScreen(snap: Snapshot, go: (String) -> Unit) {
-    Page(null) {
-        item { PageTitle("More") }
-        item {
-            SiteCard {
-                MoreRow("Friends", "Where your friends are, requests, your friend code") { go("friends") }
-                Divider()
-                MoreRow("Groups", "Clubs, sports and student groups: boards, polls, events") { go("groups") }
-                Divider()
-                MoreRow("Lunch", "Today's menu and who shares your lunch") { go("lunch") }
-                Divider()
-                MoreRow("Links", "Tools and important school links") { go("links") }
-                Divider()
-                MoreRow("Simple mode", "A big clock and the time left, offline too") { go("simple") }
-                Divider()
-                MoreRow("Profile", "Your profile, privacy and calendar links") { go("profile") }
-                Divider()
-                MoreRow("My classes", "Your classes by color block, and your lunch") { go("classes") }
-                Divider()
-                MoreRow("Feedback", "Report a bug, share an idea, see the answers") { go("feedback") }
-            }
-        }
-        item {
-            SiteCard(title = "This app") {
-                MoreRow("Simple mode options", "What Simple mode shows, its colors") { go("options") }
-                Divider()
-                MoreRow("Widget options", "The home-screen widget") { go("widget-options") }
-                Divider()
-                MoreRow(if (snap.signedIn) "Account" else "Sign in", if (snap.signedIn) "Signed in as ${snap.userName ?: "you"} · update now, sign out" else "See your own classes") { go("account") }
-            }
-        }
-        item {
-            SiteCard {
-                Muted("Lesson plans and the Admin page are still on mhstoday.com.", size = 13.sp)
-                Muted("MHS Today ${BuildConfig.VERSION_NAME} · an independent student project · not endorsed by MHS", size = 12.sp)
-            }
+fun MoreSheet(snap: Snapshot, go: (String) -> Unit, onDismiss: () -> Unit) {
+    val c = site
+    // admins get the Admin page too (the saved copy of /api/me answers at once)
+    val me = rememberLoader(snap.signedIn) { if (snap.signedIn) maybe { User.from(obj("/api/me").optJSONObject("user")) } else null }
+    val open = { to: String -> onDismiss(); go(to) }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.card, contentColor = c.text) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+            MoreRow("Friends", "Where your friends are, requests, your friend code") { open("friends") }
+            MoreRow("Groups", "Clubs, sports and student groups: boards, polls, events") { open("groups") }
+            MoreRow("Lunch", "Today's menu and who shares your lunch") { open("lunch") }
+            MoreRow("Links", "Tools and important school links") { open("links") }
+            MoreRow("Profile", "Your profile, privacy and calendar links") { open("profile") }
+            MoreRow("My classes", "Your classes by color block, and your lunch") { open("classes") }
+            MoreRow("Feedback", "Report a bug, share an idea, see the answers") { open("feedback") }
+            if (me.value?.admin == true) MoreRow("Admin", "People, reports, announcements, links, feedback") { open("admin") }
+            Gap(8.dp); Divider(); Gap(8.dp)
+            MoreRow("Simple mode", "A big clock and the time left, offline too") { open("simple") }
+            MoreRow("Simple mode options", "What Simple mode shows, its colors") { open("options") }
+            MoreRow("Widget options", "The home-screen widget") { open("widget-options") }
+            MoreRow(if (snap.signedIn) "Account" else "Sign in", if (snap.signedIn) "Signed in as ${snap.userName ?: "you"} · update now, sign out" else "See your own classes") { open("account") }
+            Gap(10.dp)
+            Muted("MHS Today ${BuildConfig.VERSION_NAME} · an independent student project · not endorsed by MHS", size = 12.sp)
         }
     }
 }
 
 @Composable
 private fun MoreRow(title: String, sub: String, onClick: () -> Unit) =
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp).widthIn(max = 720.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 9.dp).widthIn(max = 720.dp)) {
         Strong(title, size = 16.sp)
         Muted(sub, size = 13.sp)
     }

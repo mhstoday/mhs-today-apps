@@ -25,7 +25,13 @@ app, not a web page in a frame:
 - **Simple mode**: the date and day letter, a big clock, the block you're in, a second-by-second countdown and
   what's next, with the day's bell schedule.
 
-Still on mhstoday.com: lesson plans (teachers) and the Admin page. Not possible without a change on the site: its notifications (browser push only) and connecting Google Tasks (Google's sign-in for it needs a browser).
+- **Admin** (for admins): what's waiting (new teachers, groups, tool ideas), visitors, reports and profile photos to
+  review, people (verify, lock, make admin, edit, remove), announcements and countdowns, blocked words, links and
+  tools, and the feedback inbox.
+
+The tabs at the bottom are Today, Assignments, Events and Calendar; **More** opens a menu with everything else.
+
+Still on mhstoday.com: lesson plans (teachers), and the Admin page's calendar set-up, audit log and backups. Not possible without a change on the site: its notifications (browser push only) and connecting Google Tasks (Google's sign-in for it needs a browser).
 
 - **Home-screen widget** (long-press the home screen → Widgets → MHS Today): a live clock, the block you're in,
   a live countdown and what's next. Resize it to show more or less. Long-press it → the pencil / Widget settings
@@ -44,7 +50,7 @@ Still on mhstoday.com: lesson plans (teachers) and the Admin page. Not possible 
 The latest APK is on the `apk` branch:
 
 ```sh
-gh api -H "Accept: application/vnd.github.raw" "repos/EphraimSonnenberg/mhs-today-apps/contents/mhs-today-phone.apk?ref=apk" > mhs-today-phone.apk
+gh api -H "Accept: application/vnd.github.raw" "repos/mhstoday/mhs-today-apps/contents/mhs-today-phone.apk?ref=apk" > mhs-today-phone.apk
 adb install -r mhs-today-phone.apk
 ```
 

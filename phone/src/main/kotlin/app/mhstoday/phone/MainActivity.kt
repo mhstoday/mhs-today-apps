@@ -37,7 +37,7 @@ import app.mhstoday.phone.ui.site.GroupScreen
 import app.mhstoday.phone.ui.site.GroupsScreen
 import app.mhstoday.phone.ui.site.LinksScreen
 import app.mhstoday.phone.ui.site.LunchScreen
-import app.mhstoday.phone.ui.site.MoreScreen
+import app.mhstoday.phone.ui.site.AdminScreen
 import app.mhstoday.phone.ui.site.ProfileScreen
 import app.mhstoday.phone.ui.site.SiteFrame
 import app.mhstoday.phone.ui.site.SiteTheme
@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
             fun go(to: String) {
                 stack = when {
                     to == screen -> stack
-                    to in TABS -> listOf(to) // a tab starts afresh
+                    to in TABS || to in MORE_PAGES -> listOf(to) // a tab (or a page from More) starts afresh
                     else -> stack + to
                 }
             }
@@ -112,7 +112,8 @@ class MainActivity : ComponentActivity() {
                 }
             } else {
                 SiteTheme {
-                    val tab = stack.firstOrNull { it in tabsFor(snap.signedIn).map { t -> t.first } } ?: TODAY
+                    // the pages from the More sheet light up More
+                    val tab = stack.first().let { if (it in TABS) it else if (snap.signedIn) "more" else TODAY }
                     SiteFrame(snap, tab, ::go) {
                         when (screen) {
                             "assignments" -> AssignmentsScreen(snap, ::go)
@@ -121,7 +122,7 @@ class MainActivity : ComponentActivity() {
                             "lunch" -> LunchScreen(snap, ::go)
                             "profile" -> ProfileScreen(snap, ::go)
                             "classes" -> ClassesScreen(snap, ::go)
-                            "more" -> MoreScreen(snap, ::go)
+                            "admin" -> AdminScreen(snap, ::go)
                             "friends" -> FriendsScreen(snap, ::go)
                             "groups" -> GroupsScreen(snap, ::go)
                             "links" -> LinksScreen(snap, ::go)
@@ -142,7 +143,8 @@ class MainActivity : ComponentActivity() {
         const val OPTIONS = "options"
         const val WIDGET = "widget-options"
         const val ACCOUNT = "account"
-        private val TABS = setOf(TODAY, "assignments", "events", "calendar", "more")
-        private val SIGNED_IN_ONLY = setOf("assignments", "events", "calendar", "lunch", "profile", "classes", "more", "friends", "groups", "feedback")
+        private val TABS = setOf(TODAY, "assignments", "events", "calendar")
+        private val MORE_PAGES = setOf("friends", "groups", "lunch", "links", "profile", "classes", "feedback", "admin")
+        private val SIGNED_IN_ONLY = setOf("assignments", "events", "calendar", "lunch", "profile", "classes", "friends", "groups", "feedback", "admin")
     }
 }

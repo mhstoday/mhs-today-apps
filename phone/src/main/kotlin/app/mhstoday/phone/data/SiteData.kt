@@ -64,6 +64,18 @@ class SiteData private constructor(context: Context) {
         }
     }
 
+    /** A picture from the site (a profile photo waiting for approval), signed in; null if it can't be had. */
+    suspend fun bytes(path: String): ByteArray? = withContext(Dispatchers.IO) {
+        if (Demo.on) return@withContext null
+        try {
+            val conn = java.net.URL(Api.BASE + path).openConnection() as java.net.HttpURLConnection
+            conn.connectTimeout = 15_000; conn.readTimeout = 20_000
+            conn.setRequestProperty("User-Agent", Api.userAgent)
+            repo.session?.let { conn.setRequestProperty("Cookie", "${Api.COOKIE}=$it") }
+            try { if (conn.responseCode == 200) conn.inputStream.use { it.readBytes() } else null } finally { conn.disconnect() }
+        } catch (_: Exception) { null }
+    }
+
     fun forget() { dir.deleteRecursively() }
 
     private fun parse(text: String): Any = if (text.isBlank()) JSONObject() else JSONTokener(text).nextValue()

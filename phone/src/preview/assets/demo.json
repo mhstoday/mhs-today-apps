@@ -1,156 +1,1508 @@
 {
-  "/api/me": {"user": {"id": "demo", "name": "Alex Rivera", "role": "student", "admin": false, "grade": 11, "pronouns": "they/them",
-    "bio": "Junior. Jazz band, robotics, too much coffee.", "interests": ["Robotics", "Jazz band", "Soccer"],
-    "avatar": {"emoji": "🦊", "color": "blue"}, "shareSchedule": true, "searchable": true, "shareDefault": "full",
-    "suggest": {"show": true, "viaFriends": true, "viaClasses": true}, "hiddenSuggestions": 0, "canShare": true, "canPostEvents": false,
-    "friendCode": "K7Q2M9XD4", "unreadFeedback": 1, "mustAgree": false, "semesterPrompt": false}, "config": {}},
-
-  "/api/classes": {
-    "yellow": {"name": "AP Chemistry", "teacher": "Ms. Patel", "room": "214", "lunch": "A"},
-    "red": {"name": "English 11", "teacher": "Mr. Okafor", "room": "108", "lunch": "B"},
-    "pink": {"name": "Precalculus", "teacher": "Mrs. Lindqvist", "room": "305", "lunch": "B"},
-    "green": {"name": "US History", "teacher": "Mr. Brandt", "room": "122", "lunch": "C"},
-    "orange": {"name": "Spanish III", "teacher": "Sra. Morales", "room": "231", "lunch": "A"},
-    "purple": {"name": "Jazz Band", "teacher": "Mr. Hale", "room": "Band room", "lunch": "B"},
-    "silver": {"name": "Robotics", "teacher": "Ms. Chen", "room": "Lab 2", "lunch": "C"},
-    "blue": {"name": "Study Hall", "teacher": "Mr. Diaz", "room": "Library", "lunch": "A"},
-    "advisory": {"name": "Advisory", "teacher": "Ms. Patel", "room": "214"}},
-
-  "/api/friends": {
-    "friends": [
-      {"id": "f1", "name": "Jordan Lee", "avatar": {"emoji": "🏀", "color": "red"}, "pronouns": "he/him", "grade": 11,
-       "bio": "Point guard. Ask me about fantasy football.", "interests": ["Basketball", "Chemistry"], "level": "full", "myLevel": "full",
-       "classes": {"yellow": {"name": "AP Chemistry", "teacher": "Ms. Patel", "room": "214", "lunch": "A"},
-                   "red": {"name": "English 11", "teacher": "Ms. Ruiz", "room": "110", "lunch": "B"},
-                   "pink": {"name": "Precalculus", "teacher": "Mrs. Lindqvist", "room": "305", "lunch": "B"},
-                   "green": {"name": "Gym", "teacher": "Coach Ward", "room": "Gym", "lunch": "C"},
-                   "orange": {"name": "Spanish III", "teacher": "Sra. Morales", "room": "231", "lunch": "A"},
-                   "purple": {"name": "Physics", "teacher": "Mr. Abara", "room": "220", "lunch": "B"},
-                   "silver": {"name": "Robotics", "teacher": "Ms. Chen", "room": "Lab 2", "lunch": "C"},
-                   "blue": {"name": "Art", "teacher": "Ms. Kowalski", "room": "Art room", "lunch": "A"}}},
-      {"id": "f2", "name": "Priya Shah", "avatar": {"emoji": "🎨", "color": "pink"}, "pronouns": "she/her", "grade": 11,
-       "bio": "Art club president.", "interests": ["Art", "Debate"], "level": "full", "myLevel": "full",
-       "classes": {"yellow": {"name": "Biology", "teacher": "Mr. Grant", "room": "210", "lunch": "A"},
-                   "red": {"name": "English 11", "teacher": "Mr. Okafor", "room": "108", "lunch": "B"},
-                   "pink": {"name": "Statistics", "teacher": "Ms. Wu", "room": "301", "lunch": "B"},
-                   "green": {"name": "US History", "teacher": "Mr. Brandt", "room": "122", "lunch": "C"},
-                   "orange": {"name": "French II", "teacher": "Mme. Laurent", "room": "233", "lunch": "A"},
-                   "purple": {"name": "Jazz Band", "teacher": "Mr. Hale", "room": "Band room", "lunch": "B"},
-                   "silver": {"name": "Art", "teacher": "Ms. Kowalski", "room": "Art room", "lunch": "C"},
-                   "blue": {"name": "Study Hall", "teacher": "Mr. Diaz", "room": "Library", "lunch": "A"}}},
-      {"id": "f3", "name": "Sam Ortega", "avatar": {"emoji": "", "color": "green"}, "pronouns": "", "grade": 10,
-       "bio": "", "interests": ["Soccer"], "level": "lunch", "myLevel": "lunch", "classes": null,
-       "lunches": {"A": "B", "B": "B", "C": "A", "D": "C"}}],
-    "incoming": [{"id": "p1", "name": "Taylor Brooks", "grade": 10, "avatar": {"emoji": "🎸", "color": "purple"}}],
-    "outgoing": [{"id": "p2", "name": "Morgan Kim", "grade": 11, "avatar": {"emoji": "", "color": "teal"}}]},
-
-  "/api/friends/suggestions": {"suggestions": [
-    {"id": "s1", "name": "Riley Nguyen", "grade": 11, "avatar": {"emoji": "📚", "color": "green"}, "mutual": 3, "sharedClasses": 2},
-    {"id": "s2", "name": "Casey Park", "grade": 12, "avatar": {"emoji": "", "color": "gold"}, "mutual": 1, "sharedClasses": 0}]},
-
-  "/api/todos": [
-    {"id": "t1", "title": "Finish lab report", "due": "@+2", "done": false, "block": "yellow", "className": "AP Chemistry"},
-    {"id": "t2", "title": "Read ch. 7 of The Great Gatsby", "due": "@+3", "done": false, "block": "red", "className": "English 11"},
-    {"id": "t3", "title": "Sign up for the SAT", "due": "@+9", "done": false},
-    {"id": "t4", "title": "Return library book", "due": "@-1", "done": true}],
-
-  "/api/classwork": [
-    {"id": "c1", "block": "pink", "kind": "test", "title": "Unit 5 test: trig identities", "due": "@+4", "notes": "Calculator allowed",
-     "className": "Precalculus", "by": "Jordan Lee", "mine": false, "canDelete": false},
-    {"id": "c2", "block": "green", "kind": "assignment", "title": "DBQ essay draft", "due": "@+6", "className": "US History", "by": "Priya Shah"},
-    {"id": "c3", "block": "orange", "kind": "quiz", "title": "Vocab quiz 8", "due": "@+2", "className": "Spanish III", "by": "Alex Rivera",
-     "mine": true, "canDelete": true},
-    {"id": "c4", "block": "silver", "kind": "project", "title": "Drive train prototype", "due": "@+12", "className": "Robotics", "by": "Sam Ortega"}],
-
-  "/api/study": [
-    {"id": "st1", "block": "pink", "title": "Trig test review", "date": "@+3", "time": "15:30", "place": "Library, room B",
-     "notes": "Bring your old quizzes", "className": "Precalculus", "going": 4, "people": ["Jordan Lee", "Priya Shah", "Riley Nguyen", "Alex Rivera"],
-     "me": true, "mine": false, "canDelete": false}],
-
-  "/api/tasks": {"available": true, "connected": false},
-  "/api/plans": [],
-  "/api/school-calendars/day": {"events": []},
-
-  "/api/events": [
-    {"id": "e4", "title": "Canned food drive", "date": "@+1", "endDate": "@+8", "category": "community", "location": "Front office",
-     "description": "Bring cans to the front office all week.", "visibility": "public", "by": "Student Council"},
-    {"id": "e3", "title": "Varsity basketball vs. Central", "date": "@+2", "time": "18:00", "category": "sports", "location": "Main gym",
-     "visibility": "public", "by": "Athletics"},
-    {"id": "e1", "title": "Winter Jazz Concert", "date": "@+3", "time": "19:00", "endTime": "20:30", "category": "school",
-     "location": "Auditorium", "description": "Jazz band and choir. Free!", "visibility": "public", "by": "Mr. Hale"},
-    {"id": "e5", "title": "Pizza after the concert", "date": "@+3", "time": "20:45", "category": "community", "location": "Gino's",
-     "visibility": "private", "by": "Alex Rivera", "mine": true, "own": true, "invitees": [{"name": "Jordan Lee"}, {"name": "Priya Shah"}]},
-    {"id": "e2", "title": "Robotics build night", "date": "@+5", "time": "15:30", "endTime": "18:00", "category": "clubs", "location": "Lab 2",
-     "visibility": "group", "group": {"id": "g1", "name": "Robotics Club"}, "by": "Alex Rivera", "mine": true, "own": true,
-     "signup": {"limit": 12, "count": 7, "me": true, "people": [{"name": "Alex Rivera"}, {"name": "Sam Ortega"}, {"name": "Jordan Lee"}]}}],
-
-  "/api/events?group=g1": [
-    {"id": "e2", "title": "Robotics build night", "date": "@+5", "time": "15:30", "endTime": "18:00", "category": "clubs", "location": "Lab 2",
-     "visibility": "group", "group": {"id": "g1", "name": "Robotics Club"}, "by": "Alex Rivera", "mine": true, "own": true,
-     "signup": {"limit": 12, "count": 7, "me": true, "people": [{"name": "Alex Rivera"}, {"name": "Sam Ortega"}, {"name": "Jordan Lee"}]}}],
-
-  "/api/me/calendar/items": {"items": [
-    {"kind": "event", "title": "Canned food drive", "date": "@+1", "endDate": "@+8"},
-    {"kind": "event", "title": "Varsity basketball vs. Central", "date": "@+2", "time": "18:00"},
-    {"kind": "event", "title": "Winter Jazz Concert", "date": "@+3", "time": "19:00", "endTime": "20:30"},
-    {"kind": "group", "title": "Robotics build night", "date": "@+5", "time": "15:30", "group": "Robotics Club"},
-    {"kind": "classwork", "title": "Vocab quiz 8 (Spanish III)", "date": "@+2"},
-    {"kind": "classwork", "title": "Unit 5 test: trig identities (Precalculus)", "date": "@+4"},
-    {"kind": "classwork", "title": "DBQ essay draft (US History)", "date": "@+6"},
-    {"kind": "todo", "title": "Finish lab report", "date": "@+2"},
-    {"kind": "todo", "title": "Sign up for the SAT", "date": "@+9"},
-    {"kind": "study", "title": "Trig test review", "date": "@+3", "time": "15:30"}]},
-
-  "/api/me/calendar": {"url": "https://mhstoday.com/cal/preview.ics", "bothInUse": false, "parts": {
-    "school": {"name": "MHS Today · School days", "url": "https://mhstoday.com/cal/preview-school.ics"},
-    "classes": {"name": "MHS Today · Classes & assignments", "url": "https://mhstoday.com/cal/preview-classes.ics"},
-    "events": {"name": "MHS Today · Events & clubs", "url": "https://mhstoday.com/cal/preview-events.ics"}}},
-
-  "/api/me/school-calendars": {"enabled": true, "calendars": [
-    {"id": "district", "label": "District", "name": "District calendar", "on": true, "events": 42, "updated": 1},
-    {"id": "athletics", "label": "Athletics", "name": "Athletics calendar", "on": false, "events": 120, "updated": 1}]},
-
-  "/api/groups": [
-    {"id": "g1", "name": "Robotics Club", "kind": "club", "description": "We design, build and program robots for the state competition. New members always welcome, no experience needed.",
-     "joinPolicy": "open", "approved": true, "advisor": "Ms. Chen", "memberCount": 24, "myRole": "leader"},
-    {"id": "g2", "name": "Jazz Band", "kind": "group", "description": "Rehearsals Tuesdays and Thursdays after school.", "joinPolicy": "approval",
-     "approved": true, "advisor": "Mr. Hale", "memberCount": 31, "myRole": "member"},
-    {"id": "g4", "name": "Debate Team", "kind": "club", "description": "Policy and Lincoln-Douglas debate. Tournaments most weekends.",
-     "joinPolicy": "approval", "approved": true, "advisor": "", "memberCount": 15, "myRole": "requested"},
-    {"id": "g5", "name": "Environmental Club", "kind": "club", "description": "Recycling, the school garden and clean-ups around town.",
-     "joinPolicy": "open", "approved": true, "advisor": "", "memberCount": 12, "myRole": null},
-    {"id": "g3", "name": "Girls' Varsity Soccer", "kind": "sport", "description": "Practice schedules, game days and team news.",
-     "joinPolicy": "approval", "approved": true, "advisor": "Coach Ward", "memberCount": 22, "myRole": null}],
-
-  "/api/groups/g1": {"id": "g1", "name": "Robotics Club", "kind": "club",
-    "description": "We design, build and program robots for the state competition. New members always welcome, no experience needed.",
-    "joinPolicy": "open", "approved": true, "advisor": "Ms. Chen", "memberCount": 24, "myRole": "leader", "canManage": true,
-    "links": [{"title": "Team build log", "url": "https://example.com/build-log"}, {"title": "Competition rules", "url": "https://example.com/rules"}],
-    "members": [
-      {"id": "a1", "name": "Ms. Chen", "avatar": {"emoji": "", "color": "gray"}, "role": "advisor"},
-      {"id": "demo", "name": "Alex Rivera", "grade": 11, "avatar": {"emoji": "🦊", "color": "blue"}, "role": "leader"},
-      {"id": "f1", "name": "Jordan Lee", "grade": 11, "avatar": {"emoji": "🏀", "color": "red"}, "role": "member"},
-      {"id": "f3", "name": "Sam Ortega", "grade": 10, "avatar": {"emoji": "", "color": "green"}, "role": "member"},
-      {"id": "s1", "name": "Riley Nguyen", "grade": 11, "avatar": {"emoji": "📚", "color": "green"}, "role": "member"}],
-    "requests": [], "advisorInvites": []},
-
-  "/api/groups/g1/board": {
-    "posts": [
-      {"id": "b1", "text": "Build night Thursday! We're finishing the drive train, so bring safety glasses.", "announcement": true,
-       "created": "@ms-0.2", "by": {"id": "demo", "name": "Alex Rivera", "avatar": {"emoji": "🦊", "color": "blue"}},
-       "canDelete": true, "mine": true, "hidden": false,
-       "replies": [{"id": "r1", "text": "I'll bring the extra batteries", "created": "@ms-0.1",
-                    "by": {"id": "f3", "name": "Sam Ortega", "avatar": {"emoji": "", "color": "green"}}, "canDelete": true, "mine": false}]},
-      {"id": "b2", "text": "Does anyone have the CAD file for the arm? Mine got corrupted.", "announcement": false, "created": "@ms-1.5",
-       "by": {"id": "f1", "name": "Jordan Lee", "avatar": {"emoji": "🏀", "color": "red"}}, "canDelete": true, "mine": false, "hidden": false,
-       "replies": []}],
-    "polls": [
-      {"id": "q1", "question": "Team shirt color?", "options": ["Navy", "Gold", "Black"], "counts": [9, 6, 3], "closed": false, "myVote": 0,
-       "canManage": true, "mine": true, "hidden": false}]},
-
-  "/api/feedback": [
-    {"id": "fb1", "type": "idea", "message": "Could the lunch menu show which items are vegetarian?", "created": "@ms-3", "status": "done", "unread": true,
-     "replies": [{"by": "MHS Today team", "at": "@ms-1", "text": "Good idea! Vegetarian items now have a leaf next to them."}]},
-    {"id": "fb2", "type": "bug", "message": "The countdown on Simple mode jumped a minute at 10:05.", "created": "@ms-8", "status": "seen", "unread": false,
-     "replies": []}]
+ "/api/me": {
+  "user": {
+   "id": "demo",
+   "name": "Alex Rivera",
+   "role": "student",
+   "admin": true,
+   "grade": 11,
+   "pronouns": "they/them",
+   "bio": "Junior. Jazz band, robotics, too much coffee.",
+   "interests": [
+    "Robotics",
+    "Jazz band",
+    "Soccer"
+   ],
+   "avatar": {
+    "emoji": "🦊",
+    "color": "blue"
+   },
+   "shareSchedule": true,
+   "searchable": true,
+   "shareDefault": "full",
+   "suggest": {
+    "show": true,
+    "viaFriends": true,
+    "viaClasses": true
+   },
+   "hiddenSuggestions": 0,
+   "canShare": true,
+   "canPostEvents": false,
+   "friendCode": "K7Q2M9XD4",
+   "unreadFeedback": 1,
+   "mustAgree": false,
+   "semesterPrompt": false,
+   "owner": true
+  },
+  "config": {}
+ },
+ "/api/classes": {
+  "yellow": {
+   "name": "AP Chemistry",
+   "teacher": "Ms. Patel",
+   "room": "214",
+   "lunch": "A"
+  },
+  "red": {
+   "name": "English 11",
+   "teacher": "Mr. Okafor",
+   "room": "108",
+   "lunch": "B"
+  },
+  "pink": {
+   "name": "Precalculus",
+   "teacher": "Mrs. Lindqvist",
+   "room": "305",
+   "lunch": "B"
+  },
+  "green": {
+   "name": "US History",
+   "teacher": "Mr. Brandt",
+   "room": "122",
+   "lunch": "C"
+  },
+  "orange": {
+   "name": "Spanish III",
+   "teacher": "Sra. Morales",
+   "room": "231",
+   "lunch": "A"
+  },
+  "purple": {
+   "name": "Jazz Band",
+   "teacher": "Mr. Hale",
+   "room": "Band room",
+   "lunch": "B"
+  },
+  "silver": {
+   "name": "Robotics",
+   "teacher": "Ms. Chen",
+   "room": "Lab 2",
+   "lunch": "C"
+  },
+  "blue": {
+   "name": "Study Hall",
+   "teacher": "Mr. Diaz",
+   "room": "Library",
+   "lunch": "A"
+  },
+  "advisory": {
+   "name": "Advisory",
+   "teacher": "Ms. Patel",
+   "room": "214"
+  }
+ },
+ "/api/friends": {
+  "friends": [
+   {
+    "id": "f1",
+    "name": "Jordan Lee",
+    "avatar": {
+     "emoji": "🏀",
+     "color": "red"
+    },
+    "pronouns": "he/him",
+    "grade": 11,
+    "bio": "Point guard. Ask me about fantasy football.",
+    "interests": [
+     "Basketball",
+     "Chemistry"
+    ],
+    "level": "full",
+    "myLevel": "full",
+    "classes": {
+     "yellow": {
+      "name": "AP Chemistry",
+      "teacher": "Ms. Patel",
+      "room": "214",
+      "lunch": "A"
+     },
+     "red": {
+      "name": "English 11",
+      "teacher": "Ms. Ruiz",
+      "room": "110",
+      "lunch": "B"
+     },
+     "pink": {
+      "name": "Precalculus",
+      "teacher": "Mrs. Lindqvist",
+      "room": "305",
+      "lunch": "B"
+     },
+     "green": {
+      "name": "Gym",
+      "teacher": "Coach Ward",
+      "room": "Gym",
+      "lunch": "C"
+     },
+     "orange": {
+      "name": "Spanish III",
+      "teacher": "Sra. Morales",
+      "room": "231",
+      "lunch": "A"
+     },
+     "purple": {
+      "name": "Physics",
+      "teacher": "Mr. Abara",
+      "room": "220",
+      "lunch": "B"
+     },
+     "silver": {
+      "name": "Robotics",
+      "teacher": "Ms. Chen",
+      "room": "Lab 2",
+      "lunch": "C"
+     },
+     "blue": {
+      "name": "Art",
+      "teacher": "Ms. Kowalski",
+      "room": "Art room",
+      "lunch": "A"
+     }
+    }
+   },
+   {
+    "id": "f2",
+    "name": "Priya Shah",
+    "avatar": {
+     "emoji": "🎨",
+     "color": "pink"
+    },
+    "pronouns": "she/her",
+    "grade": 11,
+    "bio": "Art club president.",
+    "interests": [
+     "Art",
+     "Debate"
+    ],
+    "level": "full",
+    "myLevel": "full",
+    "classes": {
+     "yellow": {
+      "name": "Biology",
+      "teacher": "Mr. Grant",
+      "room": "210",
+      "lunch": "A"
+     },
+     "red": {
+      "name": "English 11",
+      "teacher": "Mr. Okafor",
+      "room": "108",
+      "lunch": "B"
+     },
+     "pink": {
+      "name": "Statistics",
+      "teacher": "Ms. Wu",
+      "room": "301",
+      "lunch": "B"
+     },
+     "green": {
+      "name": "US History",
+      "teacher": "Mr. Brandt",
+      "room": "122",
+      "lunch": "C"
+     },
+     "orange": {
+      "name": "French II",
+      "teacher": "Mme. Laurent",
+      "room": "233",
+      "lunch": "A"
+     },
+     "purple": {
+      "name": "Jazz Band",
+      "teacher": "Mr. Hale",
+      "room": "Band room",
+      "lunch": "B"
+     },
+     "silver": {
+      "name": "Art",
+      "teacher": "Ms. Kowalski",
+      "room": "Art room",
+      "lunch": "C"
+     },
+     "blue": {
+      "name": "Study Hall",
+      "teacher": "Mr. Diaz",
+      "room": "Library",
+      "lunch": "A"
+     }
+    }
+   },
+   {
+    "id": "f3",
+    "name": "Sam Ortega",
+    "avatar": {
+     "emoji": "",
+     "color": "green"
+    },
+    "pronouns": "",
+    "grade": 10,
+    "bio": "",
+    "interests": [
+     "Soccer"
+    ],
+    "level": "lunch",
+    "myLevel": "lunch",
+    "classes": null,
+    "lunches": {
+     "A": "B",
+     "B": "B",
+     "C": "A",
+     "D": "C"
+    }
+   }
+  ],
+  "incoming": [
+   {
+    "id": "p1",
+    "name": "Taylor Brooks",
+    "grade": 10,
+    "avatar": {
+     "emoji": "🎸",
+     "color": "purple"
+    }
+   }
+  ],
+  "outgoing": [
+   {
+    "id": "p2",
+    "name": "Morgan Kim",
+    "grade": 11,
+    "avatar": {
+     "emoji": "",
+     "color": "teal"
+    }
+   }
+  ]
+ },
+ "/api/friends/suggestions": {
+  "suggestions": [
+   {
+    "id": "s1",
+    "name": "Riley Nguyen",
+    "grade": 11,
+    "avatar": {
+     "emoji": "📚",
+     "color": "green"
+    },
+    "mutual": 3,
+    "sharedClasses": 2
+   },
+   {
+    "id": "s2",
+    "name": "Casey Park",
+    "grade": 12,
+    "avatar": {
+     "emoji": "",
+     "color": "gold"
+    },
+    "mutual": 1,
+    "sharedClasses": 0
+   }
+  ]
+ },
+ "/api/todos": [
+  {
+   "id": "t1",
+   "title": "Finish lab report",
+   "due": "@+2",
+   "done": false,
+   "block": "yellow",
+   "className": "AP Chemistry"
+  },
+  {
+   "id": "t2",
+   "title": "Read ch. 7 of The Great Gatsby",
+   "due": "@+3",
+   "done": false,
+   "block": "red",
+   "className": "English 11"
+  },
+  {
+   "id": "t3",
+   "title": "Sign up for the SAT",
+   "due": "@+9",
+   "done": false
+  },
+  {
+   "id": "t4",
+   "title": "Return library book",
+   "due": "@-1",
+   "done": true
+  }
+ ],
+ "/api/classwork": [
+  {
+   "id": "c1",
+   "block": "pink",
+   "kind": "test",
+   "title": "Unit 5 test: trig identities",
+   "due": "@+4",
+   "notes": "Calculator allowed",
+   "className": "Precalculus",
+   "by": "Jordan Lee",
+   "mine": false,
+   "canDelete": false
+  },
+  {
+   "id": "c2",
+   "block": "green",
+   "kind": "assignment",
+   "title": "DBQ essay draft",
+   "due": "@+6",
+   "className": "US History",
+   "by": "Priya Shah"
+  },
+  {
+   "id": "c3",
+   "block": "orange",
+   "kind": "quiz",
+   "title": "Vocab quiz 8",
+   "due": "@+2",
+   "className": "Spanish III",
+   "by": "Alex Rivera",
+   "mine": true,
+   "canDelete": true
+  },
+  {
+   "id": "c4",
+   "block": "silver",
+   "kind": "project",
+   "title": "Drive train prototype",
+   "due": "@+12",
+   "className": "Robotics",
+   "by": "Sam Ortega"
+  }
+ ],
+ "/api/study": [
+  {
+   "id": "st1",
+   "block": "pink",
+   "title": "Trig test review",
+   "date": "@+3",
+   "time": "15:30",
+   "place": "Library, room B",
+   "notes": "Bring your old quizzes",
+   "className": "Precalculus",
+   "going": 4,
+   "people": [
+    "Jordan Lee",
+    "Priya Shah",
+    "Riley Nguyen",
+    "Alex Rivera"
+   ],
+   "me": true,
+   "mine": false,
+   "canDelete": false
+  }
+ ],
+ "/api/tasks": {
+  "available": true,
+  "connected": false
+ },
+ "/api/plans": [],
+ "/api/school-calendars/day": {
+  "events": []
+ },
+ "/api/events": [
+  {
+   "id": "e4",
+   "title": "Canned food drive",
+   "date": "@+1",
+   "endDate": "@+8",
+   "category": "community",
+   "location": "Front office",
+   "description": "Bring cans to the front office all week.",
+   "visibility": "public",
+   "by": "Student Council"
+  },
+  {
+   "id": "e3",
+   "title": "Varsity basketball vs. Central",
+   "date": "@+2",
+   "time": "18:00",
+   "category": "sports",
+   "location": "Main gym",
+   "visibility": "public",
+   "by": "Athletics"
+  },
+  {
+   "id": "e1",
+   "title": "Winter Jazz Concert",
+   "date": "@+3",
+   "time": "19:00",
+   "endTime": "20:30",
+   "category": "school",
+   "location": "Auditorium",
+   "description": "Jazz band and choir. Free!",
+   "visibility": "public",
+   "by": "Mr. Hale"
+  },
+  {
+   "id": "e5",
+   "title": "Pizza after the concert",
+   "date": "@+3",
+   "time": "20:45",
+   "category": "community",
+   "location": "Gino's",
+   "visibility": "private",
+   "by": "Alex Rivera",
+   "mine": true,
+   "own": true,
+   "invitees": [
+    {
+     "name": "Jordan Lee"
+    },
+    {
+     "name": "Priya Shah"
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "title": "Robotics build night",
+   "date": "@+5",
+   "time": "15:30",
+   "endTime": "18:00",
+   "category": "clubs",
+   "location": "Lab 2",
+   "visibility": "group",
+   "group": {
+    "id": "g1",
+    "name": "Robotics Club"
+   },
+   "by": "Alex Rivera",
+   "mine": true,
+   "own": true,
+   "signup": {
+    "limit": 12,
+    "count": 7,
+    "me": true,
+    "people": [
+     {
+      "name": "Alex Rivera"
+     },
+     {
+      "name": "Sam Ortega"
+     },
+     {
+      "name": "Jordan Lee"
+     }
+    ]
+   }
+  }
+ ],
+ "/api/events?group=g1": [
+  {
+   "id": "e2",
+   "title": "Robotics build night",
+   "date": "@+5",
+   "time": "15:30",
+   "endTime": "18:00",
+   "category": "clubs",
+   "location": "Lab 2",
+   "visibility": "group",
+   "group": {
+    "id": "g1",
+    "name": "Robotics Club"
+   },
+   "by": "Alex Rivera",
+   "mine": true,
+   "own": true,
+   "signup": {
+    "limit": 12,
+    "count": 7,
+    "me": true,
+    "people": [
+     {
+      "name": "Alex Rivera"
+     },
+     {
+      "name": "Sam Ortega"
+     },
+     {
+      "name": "Jordan Lee"
+     }
+    ]
+   }
+  }
+ ],
+ "/api/me/calendar/items": {
+  "items": [
+   {
+    "kind": "event",
+    "title": "Canned food drive",
+    "date": "@+1",
+    "endDate": "@+8"
+   },
+   {
+    "kind": "event",
+    "title": "Varsity basketball vs. Central",
+    "date": "@+2",
+    "time": "18:00"
+   },
+   {
+    "kind": "event",
+    "title": "Winter Jazz Concert",
+    "date": "@+3",
+    "time": "19:00",
+    "endTime": "20:30"
+   },
+   {
+    "kind": "group",
+    "title": "Robotics build night",
+    "date": "@+5",
+    "time": "15:30",
+    "group": "Robotics Club"
+   },
+   {
+    "kind": "classwork",
+    "title": "Vocab quiz 8 (Spanish III)",
+    "date": "@+2"
+   },
+   {
+    "kind": "classwork",
+    "title": "Unit 5 test: trig identities (Precalculus)",
+    "date": "@+4"
+   },
+   {
+    "kind": "classwork",
+    "title": "DBQ essay draft (US History)",
+    "date": "@+6"
+   },
+   {
+    "kind": "todo",
+    "title": "Finish lab report",
+    "date": "@+2"
+   },
+   {
+    "kind": "todo",
+    "title": "Sign up for the SAT",
+    "date": "@+9"
+   },
+   {
+    "kind": "study",
+    "title": "Trig test review",
+    "date": "@+3",
+    "time": "15:30"
+   }
+  ]
+ },
+ "/api/me/calendar": {
+  "url": "https://mhstoday.com/cal/preview.ics",
+  "bothInUse": false,
+  "parts": {
+   "school": {
+    "name": "MHS Today · School days",
+    "url": "https://mhstoday.com/cal/preview-school.ics"
+   },
+   "classes": {
+    "name": "MHS Today · Classes & assignments",
+    "url": "https://mhstoday.com/cal/preview-classes.ics"
+   },
+   "events": {
+    "name": "MHS Today · Events & clubs",
+    "url": "https://mhstoday.com/cal/preview-events.ics"
+   }
+  }
+ },
+ "/api/me/school-calendars": {
+  "enabled": true,
+  "calendars": [
+   {
+    "id": "district",
+    "label": "District",
+    "name": "District calendar",
+    "on": true,
+    "events": 42,
+    "updated": 1
+   },
+   {
+    "id": "athletics",
+    "label": "Athletics",
+    "name": "Athletics calendar",
+    "on": false,
+    "events": 120,
+    "updated": 1
+   }
+  ]
+ },
+ "/api/groups": [
+  {
+   "id": "g1",
+   "name": "Robotics Club",
+   "kind": "club",
+   "description": "We design, build and program robots for the state competition. New members always welcome, no experience needed.",
+   "joinPolicy": "open",
+   "approved": true,
+   "advisor": "Ms. Chen",
+   "memberCount": 24,
+   "myRole": "leader"
+  },
+  {
+   "id": "g2",
+   "name": "Jazz Band",
+   "kind": "group",
+   "description": "Rehearsals Tuesdays and Thursdays after school.",
+   "joinPolicy": "approval",
+   "approved": true,
+   "advisor": "Mr. Hale",
+   "memberCount": 31,
+   "myRole": "member"
+  },
+  {
+   "id": "g4",
+   "name": "Debate Team",
+   "kind": "club",
+   "description": "Policy and Lincoln-Douglas debate. Tournaments most weekends.",
+   "joinPolicy": "approval",
+   "approved": true,
+   "advisor": "",
+   "memberCount": 15,
+   "myRole": "requested"
+  },
+  {
+   "id": "g5",
+   "name": "Environmental Club",
+   "kind": "club",
+   "description": "Recycling, the school garden and clean-ups around town.",
+   "joinPolicy": "open",
+   "approved": true,
+   "advisor": "",
+   "memberCount": 12,
+   "myRole": null
+  },
+  {
+   "id": "g3",
+   "name": "Girls' Varsity Soccer",
+   "kind": "sport",
+   "description": "Practice schedules, game days and team news.",
+   "joinPolicy": "approval",
+   "approved": true,
+   "advisor": "Coach Ward",
+   "memberCount": 22,
+   "myRole": null
+  },
+  {
+   "id": "g6",
+   "name": "Chess Club",
+   "kind": "club",
+   "description": "Casual and tournament chess, Wednesdays in the library.",
+   "joinPolicy": "open",
+   "approved": false,
+   "advisor": "",
+   "memberCount": 1,
+   "myRole": null
+  }
+ ],
+ "/api/groups/g1": {
+  "id": "g1",
+  "name": "Robotics Club",
+  "kind": "club",
+  "description": "We design, build and program robots for the state competition. New members always welcome, no experience needed.",
+  "joinPolicy": "open",
+  "approved": true,
+  "advisor": "Ms. Chen",
+  "memberCount": 24,
+  "myRole": "leader",
+  "canManage": true,
+  "links": [
+   {
+    "title": "Team build log",
+    "url": "https://example.com/build-log"
+   },
+   {
+    "title": "Competition rules",
+    "url": "https://example.com/rules"
+   }
+  ],
+  "members": [
+   {
+    "id": "a1",
+    "name": "Ms. Chen",
+    "avatar": {
+     "emoji": "",
+     "color": "gray"
+    },
+    "role": "advisor"
+   },
+   {
+    "id": "demo",
+    "name": "Alex Rivera",
+    "grade": 11,
+    "avatar": {
+     "emoji": "🦊",
+     "color": "blue"
+    },
+    "role": "leader"
+   },
+   {
+    "id": "f1",
+    "name": "Jordan Lee",
+    "grade": 11,
+    "avatar": {
+     "emoji": "🏀",
+     "color": "red"
+    },
+    "role": "member"
+   },
+   {
+    "id": "f3",
+    "name": "Sam Ortega",
+    "grade": 10,
+    "avatar": {
+     "emoji": "",
+     "color": "green"
+    },
+    "role": "member"
+   },
+   {
+    "id": "s1",
+    "name": "Riley Nguyen",
+    "grade": 11,
+    "avatar": {
+     "emoji": "📚",
+     "color": "green"
+    },
+    "role": "member"
+   }
+  ],
+  "requests": [],
+  "advisorInvites": []
+ },
+ "/api/groups/g1/board": {
+  "posts": [
+   {
+    "id": "b1",
+    "text": "Build night Thursday! We're finishing the drive train, so bring safety glasses.",
+    "announcement": true,
+    "created": "@ms-0.2",
+    "by": {
+     "id": "demo",
+     "name": "Alex Rivera",
+     "avatar": {
+      "emoji": "🦊",
+      "color": "blue"
+     }
+    },
+    "canDelete": true,
+    "mine": true,
+    "hidden": false,
+    "replies": [
+     {
+      "id": "r1",
+      "text": "I'll bring the extra batteries",
+      "created": "@ms-0.1",
+      "by": {
+       "id": "f3",
+       "name": "Sam Ortega",
+       "avatar": {
+        "emoji": "",
+        "color": "green"
+       }
+      },
+      "canDelete": true,
+      "mine": false
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "text": "Does anyone have the CAD file for the arm? Mine got corrupted.",
+    "announcement": false,
+    "created": "@ms-1.5",
+    "by": {
+     "id": "f1",
+     "name": "Jordan Lee",
+     "avatar": {
+      "emoji": "🏀",
+      "color": "red"
+     }
+    },
+    "canDelete": true,
+    "mine": false,
+    "hidden": false,
+    "replies": []
+   }
+  ],
+  "polls": [
+   {
+    "id": "q1",
+    "question": "Team shirt color?",
+    "options": [
+     "Navy",
+     "Gold",
+     "Black"
+    ],
+    "counts": [
+     9,
+     6,
+     3
+    ],
+    "closed": false,
+    "myVote": 0,
+    "canManage": true,
+    "mine": true,
+    "hidden": false
+   }
+  ]
+ },
+ "/api/feedback": [
+  {
+   "id": "fb1",
+   "type": "idea",
+   "message": "Could the lunch menu show which items are vegetarian?",
+   "created": "@ms-3",
+   "status": "done",
+   "unread": true,
+   "replies": [
+    {
+     "by": "MHS Today team",
+     "at": "@ms-1",
+     "text": "Good idea! Vegetarian items now have a leaf next to them."
+    }
+   ]
+  },
+  {
+   "id": "fb2",
+   "type": "bug",
+   "message": "The countdown on Simple mode jumped a minute at 10:05.",
+   "created": "@ms-8",
+   "status": "seen",
+   "unread": false,
+   "replies": []
+  }
+ ],
+ "/api/admin/status": {
+  "users": 1284,
+  "events": 37,
+  "groups": 52,
+  "feedbackNew": 2,
+  "reportsOpen": 1,
+  "photosPending": 1,
+  "signIn": true,
+  "allowedDomains": [
+   "students.example.org"
+  ],
+  "admins": 2,
+  "secureCookies": true,
+  "lastSnapshot": "db-2026-12-18",
+  "eventPosting": "verified",
+  "tz": "America/Chicago"
+ },
+ "/api/admin/users": [
+  {
+   "id": "demo",
+   "name": "Alex Rivera",
+   "email": "alex.rivera@students.example.org",
+   "fullName": "Alex Rivera",
+   "role": "student",
+   "grade": 11,
+   "avatar": {
+    "emoji": "🦊",
+    "color": "blue"
+   },
+   "admin": true,
+   "owner": true,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 17,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-0.1",
+   "pronouns": "they/them",
+   "bio": "Junior. Jazz band, robotics, too much coffee.",
+   "interests": [
+    "Robotics",
+    "Jazz band",
+    "Soccer"
+   ],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "t9",
+   "name": "Mr. Abara",
+   "email": "d.abara@example.org",
+   "fullName": "Mr. Abara",
+   "role": "teacher",
+   "grade": null,
+   "avatar": {
+    "emoji": "",
+    "color": "gray"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": true,
+   "archived": null,
+   "friends": 0,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-0.5",
+   "pronouns": "",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "f1",
+   "name": "Jordan Lee",
+   "email": "jordan.lee@students.example.org",
+   "fullName": "Jordan Lee",
+   "role": "student",
+   "grade": 11,
+   "avatar": {
+    "emoji": "🏀",
+    "color": "red"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": true,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 8,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-0.3",
+   "pronouns": "he/him",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "f2",
+   "name": "Priya Shah",
+   "email": "priya.shah@students.example.org",
+   "fullName": "Priya Shah",
+   "role": "student",
+   "grade": 11,
+   "avatar": {
+    "emoji": "🎨",
+    "color": "pink"
+   },
+   "admin": true,
+   "owner": false,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 27,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-0.6",
+   "pronouns": "she/her",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "f3",
+   "name": "Sam Ortega",
+   "email": "sam.ortega@students.example.org",
+   "fullName": "Sam Ortega",
+   "role": "student",
+   "grade": 10,
+   "avatar": {
+    "emoji": "",
+    "color": "green"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 32,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-1.2",
+   "pronouns": "",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": "/photos/preview.jpg"
+  },
+  {
+   "id": "u5",
+   "name": "Casey Park",
+   "email": "casey.park@students.example.org",
+   "fullName": "Casey Park",
+   "role": "student",
+   "grade": 12,
+   "avatar": {
+    "emoji": "",
+    "color": "gold"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 11,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-2",
+   "pronouns": "",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "u6",
+   "name": "Dana Fox",
+   "email": "dana.fox@students.example.org",
+   "fullName": "Dana Fox",
+   "role": "student",
+   "grade": 9,
+   "avatar": {
+    "emoji": "🐢",
+    "color": "teal"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": false,
+   "profileLocked": true,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 7,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-6",
+   "pronouns": "",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "u7",
+   "name": "Morgan Kim",
+   "email": "morgan.kim@students.example.org",
+   "fullName": "Morgan Kim",
+   "role": "student",
+   "grade": 11,
+   "avatar": {
+    "emoji": "",
+    "color": "teal"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": null,
+   "friends": 6,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-41",
+   "pronouns": "",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  },
+  {
+   "id": "u8",
+   "name": "Lee Graham",
+   "email": "lee.graham@students.example.org",
+   "fullName": "Lee Graham",
+   "role": "student",
+   "grade": 12,
+   "avatar": {
+    "emoji": "",
+    "color": "purple"
+   },
+   "admin": false,
+   "owner": false,
+   "verified": false,
+   "profileLocked": false,
+   "teacherPending": false,
+   "archived": {
+    "at": "@ms-180",
+    "deleteAfter": "@ms+30"
+   },
+   "friends": 3,
+   "searchable": true,
+   "created": "@ms-200",
+   "lastLogin": "@ms-1",
+   "lastSeen": "@ms-190",
+   "pronouns": "",
+   "bio": "",
+   "interests": [],
+   "photo": null,
+   "pendingPhoto": null
+  }
+ ],
+ "/api/admin/tool-suggestions": [
+  {
+   "id": "ts1",
+   "name": "Desmos",
+   "url": "https://www.desmos.com/calculator",
+   "description": "Graphing calculator for math classes",
+   "created": "@ms-2",
+   "by": {
+    "id": "s1",
+    "name": "Riley Nguyen"
+   }
+  }
+ ],
+ "/api/admin/visits": {
+  "days": [
+   {
+    "date": "@-29",
+    "visitors": 585,
+    "signedIn": 362,
+    "views": 2362
+   },
+   {
+    "date": "@-28",
+    "visitors": 661,
+    "signedIn": 409,
+    "views": 2675
+   },
+   {
+    "date": "@-27",
+    "visitors": 528,
+    "signedIn": 327,
+    "views": 2172
+   },
+   {
+    "date": "@-26",
+    "visitors": 410,
+    "signedIn": 254,
+    "views": 1675
+   },
+   {
+    "date": "@-25",
+    "visitors": 493,
+    "signedIn": 305,
+    "views": 1983
+   },
+   {
+    "date": "@-24",
+    "visitors": 156,
+    "signedIn": 96,
+    "views": 694
+   },
+   {
+    "date": "@-23",
+    "visitors": 158,
+    "signedIn": 97,
+    "views": 670
+   },
+   {
+    "date": "@-22",
+    "visitors": 564,
+    "signedIn": 349,
+    "views": 2256
+   },
+   {
+    "date": "@-21",
+    "visitors": 521,
+    "signedIn": 323,
+    "views": 2121
+   },
+   {
+    "date": "@-20",
+    "visitors": 468,
+    "signedIn": 290,
+    "views": 1945
+   },
+   {
+    "date": "@-19",
+    "visitors": 434,
+    "signedIn": 269,
+    "views": 1826
+   },
+   {
+    "date": "@-18",
+    "visitors": 514,
+    "signedIn": 318,
+    "views": 2095
+   },
+   {
+    "date": "@-17",
+    "visitors": 117,
+    "signedIn": 72,
+    "views": 533
+   },
+   {
+    "date": "@-16",
+    "visitors": 93,
+    "signedIn": 57,
+    "views": 396
+   },
+   {
+    "date": "@-15",
+    "visitors": 708,
+    "signedIn": 438,
+    "views": 2884
+   },
+   {
+    "date": "@-14",
+    "visitors": 513,
+    "signedIn": 318,
+    "views": 2106
+   },
+   {
+    "date": "@-13",
+    "visitors": 519,
+    "signedIn": 321,
+    "views": 2152
+   },
+   {
+    "date": "@-12",
+    "visitors": 479,
+    "signedIn": 296,
+    "views": 1952
+   },
+   {
+    "date": "@-11",
+    "visitors": 464,
+    "signedIn": 287,
+    "views": 1911
+   },
+   {
+    "date": "@-10",
+    "visitors": 129,
+    "signedIn": 79,
+    "views": 573
+   },
+   {
+    "date": "@-9",
+    "visitors": 127,
+    "signedIn": 78,
+    "views": 528
+   },
+   {
+    "date": "@-8",
+    "visitors": 701,
+    "signedIn": 434,
+    "views": 2833
+   },
+   {
+    "date": "@-7",
+    "visitors": 570,
+    "signedIn": 353,
+    "views": 2319
+   },
+   {
+    "date": "@-6",
+    "visitors": 424,
+    "signedIn": 262,
+    "views": 1729
+   },
+   {
+    "date": "@-5",
+    "visitors": 690,
+    "signedIn": 427,
+    "views": 2765
+   },
+   {
+    "date": "@-4",
+    "visitors": 552,
+    "signedIn": 342,
+    "views": 2218
+   },
+   {
+    "date": "@-3",
+    "visitors": 175,
+    "signedIn": 108,
+    "views": 705
+   },
+   {
+    "date": "@-2",
+    "visitors": 139,
+    "signedIn": 86,
+    "views": 615
+   },
+   {
+    "date": "@-1",
+    "visitors": 639,
+    "signedIn": 396,
+    "views": 2636
+   },
+   {
+    "date": "@+0",
+    "visitors": 507,
+    "signedIn": 314,
+    "views": 2063
+   }
+  ]
+ },
+ "/api/admin/reports": {
+  "open": [
+   {
+    "id": "rp1",
+    "kind": "post",
+    "summary": "\"lol nobody wants to come to your dumb club\"",
+    "link": null,
+    "hidden": true,
+    "created": "@ms-1",
+    "author": {
+     "id": "u7",
+     "name": "Morgan Kim",
+     "email": "morgan.kim@students.example.org"
+    },
+    "reports": [
+     {
+      "reason": "mean",
+      "note": "",
+      "by": "Jordan Lee",
+      "at": "@ms-1"
+     },
+     {
+      "reason": "mean",
+      "note": "targeting the club",
+      "by": "Sam Ortega",
+      "at": "@ms-0.9"
+     },
+     {
+      "reason": "other",
+      "note": "",
+      "by": "Riley Nguyen",
+      "at": "@ms-0.8"
+     }
+    ]
+   }
+  ],
+  "done": [
+   {
+    "id": "rp0",
+    "kind": "event",
+    "summary": "FREE IPHONES click here",
+    "hidden": false,
+    "created": "@ms-9",
+    "author": {
+     "id": "x",
+     "name": "Former student",
+     "email": ""
+    },
+    "reports": [
+     {
+      "reason": "spam",
+      "note": "",
+      "by": "Priya Shah",
+      "at": "@ms-9"
+     }
+    ],
+    "resolved": {
+     "by": "demo",
+     "action": "removed",
+     "at": "@ms-8"
+    }
+   }
+  ]
+ },
+ "/api/admin/photos": [
+  {
+   "user": {
+    "id": "f3",
+    "name": "Sam Ortega",
+    "email": "sam.ortega@students.example.org"
+   },
+   "pending": "/photos/preview.jpg",
+   "current": null,
+   "at": "@ms-0.4"
+  }
+ ],
+ "/api/admin/notices": {
+  "announcements": [
+   {
+    "id": "a1",
+    "text": "Winter Jazz Concert Monday at 7 in the auditorium!",
+    "start": "@+0",
+    "end": "@+3",
+    "urgent": false
+   },
+   {
+    "id": "a2",
+    "text": "Two-hour late start Thursday: roads are icy.",
+    "start": "@+5",
+    "end": "@+5",
+    "urgent": true
+   }
+  ],
+  "countdowns": [
+   {
+    "title": "Christmas Break",
+    "date": "@+5"
+   },
+   {
+    "title": "Finals",
+    "date": "@+40"
+   }
+  ],
+  "blockedWords": [
+   "fakeword",
+   "sp4m"
+  ]
+ },
+ "/api/admin/feedback": [
+  {
+   "id": "af1",
+   "type": "bug",
+   "message": "The countdown on Simple mode jumped a minute at 10:05.",
+   "page": "/simple.html",
+   "created": "@ms-0.3",
+   "status": "new",
+   "replies": [],
+   "from": {
+    "id": "f1",
+    "name": "Jordan Lee",
+    "email": "jordan.lee@students.example.org"
+   }
+  },
+  {
+   "id": "af2",
+   "type": "question",
+   "message": "Can teachers see my to-do list?",
+   "page": "/classwork.html",
+   "created": "@ms-1.1",
+   "status": "new",
+   "replies": [],
+   "from": {
+    "id": "u5",
+    "name": "Casey Park",
+    "email": "casey.park@students.example.org"
+   }
+  },
+  {
+   "id": "af3",
+   "type": "idea",
+   "message": "Could the lunch menu show which items are vegetarian?",
+   "page": "/lunch.html",
+   "created": "@ms-3",
+   "status": "done",
+   "replies": [
+    {
+     "by": "Alex Rivera",
+     "at": "@ms-1",
+     "text": "Good idea! Vegetarian items now have a leaf next to them."
+    }
+   ],
+   "from": {
+    "id": "demo",
+    "name": "Alex Rivera",
+    "email": "alex.rivera@students.example.org"
+   }
+  }
+ ]
 }

@@ -36,6 +36,7 @@ data class User(
     val canShare: Boolean,
     val canPostEvents: Boolean,
     val friendCode: String?,
+    val owner: Boolean = false,
 ) {
     val teacher get() = role == "teacher"
 
@@ -56,7 +57,7 @@ data class User(
                 shareDefault = o.optString("shareDefault", "full"),
                 suggestShow = s?.optBoolean("show", true) ?: true, suggestViaFriends = s?.optBoolean("viaFriends", true) ?: true,
                 suggestViaClasses = s?.optBoolean("viaClasses", true) ?: true, hiddenSuggestions = o.optInt("hiddenSuggestions"),
-                canShare = o.optBoolean("canShare"), canPostEvents = o.optBoolean("canPostEvents"), friendCode = o.str("friendCode"),
+                canShare = o.optBoolean("canShare"), canPostEvents = o.optBoolean("canPostEvents"), friendCode = o.str("friendCode"), owner = o.optBoolean("owner"),
             )
         }
     }

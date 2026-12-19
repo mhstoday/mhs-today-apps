@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -267,7 +268,7 @@ private fun DayHead(m: TodayModel, todayInfo: DayInfo, go: (String) -> Unit, set
             LinkButton("Update") { go("classes") }
             LinkButton("Same", enabled = !actions.busy) { actions.run("Got it", then = reload) { send("POST", "/api/me/semester") } }
         }
-        if (me?.unreadFeedback == true) Notice("We answered your feedback. See the reply on mhstoday.com (Feedback).")
+        if (me?.unreadFeedback == true) Notice("We answered your feedback.") { TextButton(onClick = { go("feedback") }) { Text("See the reply") } }
         if (v.schoolDay && v.dayLetter == null) Notice("The day letter hasn't been set yet, so classes can't be matched to today.")
         val prev = Fmt.nextSchoolDay(m.cal, m.viewDate, -1)
         val next = Fmt.nextSchoolDay(m.cal, m.viewDate, 1)

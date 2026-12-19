@@ -91,11 +91,11 @@ fun SiteTheme(content: @Composable () -> Unit) {
     val c = if (isSystemInDarkTheme()) DARK else LIGHT
     val scheme = if (c.dark) darkColorScheme(
         primary = c.primary, onPrimary = c.onPrimary, background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
-        surfaceVariant = c.card, onSurfaceVariant = c.muted, outline = c.border, secondaryContainer = c.border, surfaceContainer = c.card,
+        surfaceVariant = c.card, onSurfaceVariant = c.muted, outline = c.muted, outlineVariant = c.border, secondaryContainer = c.border, surfaceContainer = c.card,
         surfaceContainerHigh = c.card, surfaceContainerHighest = c.border, error = c.danger,
     ) else lightColorScheme(
         primary = c.primary, onPrimary = c.onPrimary, background = c.bg, onBackground = c.text, surface = c.card, onSurface = c.text,
-        surfaceVariant = c.card, onSurfaceVariant = c.muted, outline = c.border, secondaryContainer = Color(0xFFDBE4FF), surfaceContainer = c.card,
+        surfaceVariant = c.card, onSurfaceVariant = c.muted, outline = c.muted, outlineVariant = c.border, secondaryContainer = Color(0xFFDBE4FF), surfaceContainer = c.card,
         surfaceContainerHigh = c.card, surfaceContainerHighest = c.border, error = c.danger,
     )
     CompositionLocalProvider(LocalSite provides c) { MaterialTheme(colorScheme = scheme, content = content) }
@@ -155,7 +155,8 @@ class Actions(private val scope: CoroutineScope, private val context: android.co
         scope.launch {
             try {
                 data.block()
-                done?.let { toast(it) }
+                // (the preview sends nothing: say so, rather than "Saved" with nothing changing)
+                if (app.mhstoday.phone.data.Demo.on) toast("Preview: nothing is saved") else done?.let { toast(it) }
                 then()
             } catch (e: Exception) {
                 Toast.makeText(context, e.message ?: "Something went wrong", Toast.LENGTH_LONG).show()

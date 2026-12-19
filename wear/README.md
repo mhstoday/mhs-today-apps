@@ -26,7 +26,7 @@ This is an independent client: it reads the same public endpoints the site's own
 The latest APK is on the `apk` branch:
 
 ```sh
-gh api -H "Accept: application/vnd.github.raw" "repos/EphraimSonnenberg/mhs-today-apps/contents/mhs-today-watch.apk?ref=apk" > mhs-today-watch.apk
+gh api -H "Accept: application/vnd.github.raw" "repos/mhstoday/mhs-today-apps/contents/mhs-today-watch.apk?ref=apk" > mhs-today-watch.apk
 adb install -r mhs-today-watch.apk
 ```
 
