@@ -183,7 +183,7 @@ fun AccountScreen(snap: Snapshot, repo: Repo, onBack: () -> Unit) {
             var others by rememberSaveable { mutableStateOf(false) }
             Spacer(Modifier.height(20.dp))
             TextButton(onClick = { others = !others }, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                Text(if (others) "Hide other ways ▴" else "Other ways to sign in ▾", color = fg.copy(alpha = 0.6f), fontSize = 13.sp)
+                Text(if (others) "Hide other ways" else "Other ways to sign in", color = fg.copy(alpha = 0.6f), fontSize = 13.sp)
             }
             if (others) {
             Text("If the Google button doesn't work on this phone:", color = fg.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))

@@ -72,10 +72,13 @@ class MainActivity : ComponentActivity() {
             var stack by rememberSaveable { mutableStateOf(listOf(TODAY)) }
             val screen = stack.last()
             fun go(to: String) {
+                // (reads the stack now, not `screen` from when this was made: a remembered copy of this
+                // function kept the first screen, so tapping Today from another tab did nothing)
+                val now = stack
                 stack = when {
-                    to == screen -> stack
+                    to == now.last() -> now
                     to in TABS || to in MORE_PAGES -> listOf(to) // a tab (or a page from More) starts afresh
-                    else -> stack + to
+                    else -> now + to
                 }
             }
             requested.value?.let { go(it); requested.value = null }

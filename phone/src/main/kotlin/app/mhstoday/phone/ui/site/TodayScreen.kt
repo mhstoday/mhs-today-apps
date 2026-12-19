@@ -119,7 +119,10 @@ fun TodayScreen(snap: Snapshot, go: (String) -> Unit) {
     val loader = rememberLoader(snap.signedIn, today.take(7)) {
         coroutineScope {
             val me = async { User.from(obj("/api/me").optJSONObject("user")) }
-            val events = async { arr("/api/events").objects().map(Event::from) }
+            // (mhstoday.com shows events to signed-in people only now: signed out, Today goes on without them)
+            val events = async {
+                try { arr("/api/events").objects().map(Event::from) } catch (e: app.mhstoday.phone.data.SiteData.NotSignedIn) { if (snap.signedIn) throw e else emptyList() }
+            }
             val notices = async { Notices.from(obj("/api/notices")) }
             val user = me.await()
             val from = Fmt.addDays(today, -3); val to = Fmt.addDays(today, 21)
@@ -216,7 +219,8 @@ fun TodayScreen(snap: Snapshot, go: (String) -> Unit) {
         if (d.me == null || !d.me.teacher) item {
             SiteCard(title = "Upcoming events", aside = { if (d.me != null) LinkButton("All events") { go("events") } }) {
                 val upcoming = d.events.filter { it.end >= today }.take(5)
-                if (upcoming.isEmpty()) Muted("Nothing coming up.")
+                if (d.me == null) LinkButton("Sign in to see events") { go("account") }
+                else if (upcoming.isEmpty()) Muted("Nothing coming up.")
                 for (e in upcoming) Column {
                     Strong(e.title, size = 15.sp)
                     Muted(Fmt.eventWhen(e, today) + (e.location?.let { " · $it" } ?: ""), size = 13.sp)

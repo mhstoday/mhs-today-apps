@@ -20,6 +20,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,9 +80,9 @@ fun ProfileScreen(snap: Snapshot, go: (String) -> Unit) {
     val reload = { loader.reload() }
     val d = loader.value
     var section by rememberSaveable { mutableStateOf("profile") }
-    Page(loader, onSignIn = { go("account") }) {
-        if (d == null) return@Page
-        val u = d.user
+    // the name and the section chips, on top of every section (My classes too, which is the My classes page's form)
+    val header: LazyListScope.() -> Unit = header@{
+        val u = d?.user ?: return@header
         item {
             Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 AvatarView(u.name, u.avatar, 56.dp); HGap(12.dp)
@@ -94,9 +95,15 @@ fun ProfileScreen(snap: Snapshot, go: (String) -> Unit) {
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val tabs = listOfNotNull("profile" to "Profile", "classes" to "My classes", if (u.teacher) null else "privacy" to "Privacy", "calendar" to "Calendar", "account" to "Account")
-                for ((k, label) in tabs) FilterChip(selected = section == k, onClick = { if (k == "classes") go("classes") else section = k }, label = { Text(label) })
+                for ((k, label) in tabs) FilterChip(selected = section == k, onClick = { section = k }, label = { Text(label) })
             }
         }
+    }
+    if (section == "classes") { ClassesScreen(snap, go, header); return }
+    Page(loader, onSignIn = { go("account") }) {
+        if (d == null) return@Page
+        val u = d.user
+        header()
         when (section) {
             "privacy" -> item { PrivacyCard(u, actions, reload) }
             "calendar" -> {

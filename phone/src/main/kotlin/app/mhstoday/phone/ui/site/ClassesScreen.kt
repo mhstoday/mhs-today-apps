@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -40,7 +41,7 @@ private data class Row4(val name: String = "", val teacher: String = "", val roo
 
 /** My classes (schedule.js): one row per color block plus Advisory, and where each block lands on Days A–D. */
 @Composable
-fun ClassesScreen(snap: Snapshot, go: (String) -> Unit) {
+fun ClassesScreen(snap: Snapshot, go: (String) -> Unit, header: (LazyListScope.() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val loader = rememberLoader(snap.signedIn) {
@@ -61,10 +62,11 @@ fun ClassesScreen(snap: Snapshot, go: (String) -> Unit) {
     val todayLetter = snap.calendar?.let { it.dayInfo(SimpleMode.schoolNow(it.tz, snap.offsetMs).date).dayLetter }
     val keys = Classes.BLOCKS.map { it.key } + Bell.ADVISORY
     Page(loader, onSignIn = { go("account") }) {
+        header?.invoke(this) // shown inside Profile: its name and section chips on top
         if (d == null || !filled) return@Page
         val teacher = d.me?.teacher == true
         item {
-            PageTitle("My classes", if (teacher) "Type each class you teach next to the color block it meets in; the day letter decides which hour that is. Leave prep periods blank."
+            PageTitle(if (header == null) "My classes" else "", if (teacher) "Type each class you teach next to the color block it meets in; the day letter decides which hour that is. Leave prep periods blank."
                 else "Each class belongs to a color block. Enter each class once, and the day letter decides which hour it meets in.")
         }
         if (!teacher) item { ImportCard(startOpen = d.classes.isEmpty()) { found ->

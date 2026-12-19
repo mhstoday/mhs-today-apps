@@ -15,8 +15,8 @@ android {
         applicationId = "app.mhstoday.phone"
         minSdk = 26 // Android 8
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.4.0"
+        versionCode = 7
+        versionName = "2.4.1"
         buildConfigField("boolean", "DEMO", "false")
     }
 

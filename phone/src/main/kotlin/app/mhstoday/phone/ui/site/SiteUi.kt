@@ -239,7 +239,7 @@ fun SiteCard(modifier: Modifier = Modifier, title: String? = null, aside: (@Comp
 @Composable
 fun PageTitle(text: String, sub: String? = null) {
     Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxWidth()) {
-        Text(text, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = site.text)
+        if (text.isNotEmpty()) Text(text, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = site.text)
         if (sub != null) Muted(sub)
     }
 }
