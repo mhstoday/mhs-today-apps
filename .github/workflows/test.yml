@@ -30,8 +30,8 @@ jobs:
       - run: sh tools/ci-android-sdk.sh "$RUNNER_TEMP/android-sdk"
       - name: Schedule logic (shared)
         run: ./gradlew --no-daemon :shared:test
-      - name: Build the phone and watch apps
-        run: ./gradlew --no-daemon :phone:assembleDebug :wear:assembleDebug
+      - name: Build the phone and watch apps, and lint them
+        run: ./gradlew --no-daemon :phone:assembleDebug :wear:assembleDebug :phone:lintDebug :wear:lintDebug
   apple-core:
     # MhsCore (the same logic in Swift) against the same answers. The apps themselves need Xcode on a Mac,
     # which the homelab doesn't have, so they are not built here.
