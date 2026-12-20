@@ -1,5 +1,7 @@
 # Porting MHS Today to other watches
 
+> The Apple (`apple/`) and Garmin (`garmin/`) apps are now written; these are the research notes they started from.
+
 Research from December 2026. Every port has the same two building blocks, whatever the language:
 
 - **The schedule logic.** In Kotlin in [`shared/`](../shared); a port in another language can be checked against
