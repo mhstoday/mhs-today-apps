@@ -6,3 +6,7 @@ local.properties
 .idea/
 *.iml
 .kotlin/
+apple/MhsCore/.build/
+apple/MhsCore/Tests/MhsCoreTests/Resources/fixture.json
+apple/**/*.xcodeproj
+apple/**/xcuserdata/
