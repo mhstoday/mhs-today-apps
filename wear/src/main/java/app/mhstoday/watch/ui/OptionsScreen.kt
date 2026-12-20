@@ -70,6 +70,7 @@ private fun ScalingLazyListScope.optionItems(o: Options, withSchedule: Boolean, 
     item { Toggle("Seconds on the clock", o.seconds) { onChange(o.copy(seconds = it)) } }
     item { Toggle("24-hour clock", o.h24) { onChange(o.copy(h24 = it)) } }
     item { Toggle("Time left in minutes", o.minutes) { onChange(o.copy(minutes = it)) } }
+    if (withSchedule) item { Toggle("Class on watch face", o.liveTimer) { onChange(o.copy(liveTimer = it)) } }
     item { ListHeader { Text("Look") } }
     item {
         Button(

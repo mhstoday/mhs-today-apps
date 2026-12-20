@@ -12,13 +12,20 @@ server.
 |---|---|---|
 | Wear OS watch (Pixel Watch, Galaxy Watch 4+, …): app, tile, watch-face complication | [`wear/`](wear) | Done |
 | Android phone (Android 8+): the site's pages built in, Simple mode, home-screen widget | [`phone/`](phone) | Done (lesson plans and Admin stay on the site) |
-| iPhone and Apple Watch | | Planned: needs a Mac (see [porting notes](docs/PORTING.md#apple-watch-most-students-needs-a-mac)) |
-| Garmin (Forerunner, Venu, Fenix…): app, glance, watch-face complication | `garmin/` | Planned (see [porting notes](docs/PORTING.md#garmin-forerunner-venu-fenix)) |
+| iPhone and iPad: SwiftUI app, widgets, lock-screen widgets, **Live Activity** | [`apple/`](apple) | Written and the logic tested; the UI is not built in Xcode yet (needs a Mac) |
+| Apple Watch: app, complications, Smart Stack card | [`apple/`](apple) | Same |
+| Garmin (Forerunner, Venu, fenix…): widget and glance | [`garmin/`](garmin) | Written, not compiled yet (needs Garmin's device files) |
+
+**Class timer** (optional, off by default, a switch in every app's options): your class and the time left as an
+Android 16 Live Update / Wear OS Ongoing Activity ([`android-common/.../ClassTimer.kt`](android-common/src/main/kotlin/app/mhstoday/common/ClassTimer.kt)),
+an iPhone Live Activity (mirrored on a paired Apple Watch), and a Garmin glance.
 
 ## How it's built
 
 ```
 shared/      the schedule logic and mhstoday.com API, used by every app (plain Kotlin)
+apple/       the iPhone and Apple Watch apps (Swift; MhsCore is the same logic in Swift, tested against the same answers)
+garmin/      the Garmin Connect IQ widget (Monkey C)
 android-common/  what the Android apps share: the saved copy, sync, options, adb sign-in
 wear/        the Wear OS watch app
 phone/       the Android phone app

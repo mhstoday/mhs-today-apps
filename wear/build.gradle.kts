@@ -16,8 +16,8 @@ android {
         applicationId = "app.mhstoday.phone"
         minSdk = 30 // Wear OS 3: every Pixel Watch
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.4.0"
+        versionCode = 10
+        versionName = "1.5.0"
     }
 
     signingConfigs {
@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.work.runtime)
     implementation(libs.wear.input)
+    implementation(libs.wear.ongoing)
     implementation(libs.wear.tiles)
     implementation(libs.wear.protolayout)
     implementation(libs.concurrent.futures)

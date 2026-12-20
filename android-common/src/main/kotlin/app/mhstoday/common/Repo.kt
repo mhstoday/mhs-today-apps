@@ -51,6 +51,7 @@ data class Options(
     val theme: String = "black", // black | dark (the site's dark blue) | light (phone)
     val accent: String = "gold", // gold | blue | green | pink | plain
     val keepAwake: Boolean = false, // keep the screen on while Simple mode is showing (phone; the site does this too)
+    val liveTimer: Boolean = false, // the class timer: an ongoing notification / Live Update / watch Ongoing Activity (ClassTimer); OFF by default
 )
 
 /**
@@ -222,6 +223,7 @@ class Repo private constructor(private val context: Context) {
             theme = prefs.getString("${prefix}theme", d.theme) ?: d.theme,
             accent = prefs.getString("${prefix}accent", d.accent) ?: d.accent,
             keepAwake = prefs.getBoolean("${prefix}keepAwake", d.keepAwake),
+            liveTimer = prefs.getBoolean("${prefix}liveTimer", d.liveTimer),
         )
     }
 
@@ -230,7 +232,7 @@ class Repo private constructor(private val context: Context) {
             .putBoolean("${prefix}next", o.next).putBoolean("${prefix}schedule", o.schedule).putBoolean("${prefix}date", o.date)
             .putBoolean("${prefix}seconds", o.seconds).putBoolean("${prefix}h24", o.h24).putBoolean("${prefix}minutes", o.minutes)
             .putString("${prefix}theme", o.theme).putString("${prefix}accent", o.accent)
-            .putBoolean("${prefix}keepAwake", o.keepAwake)
+            .putBoolean("${prefix}keepAwake", o.keepAwake).putBoolean("${prefix}liveTimer", o.liveTimer)
             .apply()
     }
 
