@@ -78,7 +78,7 @@ struct WatchNow: View {
                         Text(o.minutes ? SimpleMode.minutesText(left) : SimpleMode.countdown(left))
                             .font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
                         Text(st.leftLabel).font(.caption2).foregroundStyle(.secondary)
-                    } else { Text(st.title).font(.footnote).multilineTextAlignment(.center) }
+                    } else if st.title != (st.className ?? st.short) { Text(st.title).font(.footnote).multilineTextAlignment(.center) } // (not "Weekend" twice)
                     if o.next, let n = st.nextShort ?? st.next { Text(n).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2) }
                 }
             } else { ProgressView() }
