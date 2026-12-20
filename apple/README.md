@@ -26,7 +26,7 @@ Settings › **Show class and time left**, off by default (the Apple Watch app h
   and complications count down on their own and are raised in the Smart Stack while a class is on.
 - The Android apps have the same option (a Live Update on Android 16, an Ongoing Activity on Wear OS).
 
-## Build (needs a Mac with Xcode 16+; this repo was written on Linux and has not been built in Xcode yet)
+## Build (needs a Mac with Xcode 16+)
 
 ```sh
 brew install xcodegen
@@ -38,8 +38,10 @@ You need to create the app group `group.app.mhstoday` (Signing & Capabilities > 
 Xcode does it for you with automatic signing. The app and the watch app are separate installs of the same
 project: run the `MhsToday` scheme on a paired iPhone and the watch app installs with it.
 
-What was and wasn't checked: `MhsCore` is compiled and tested on Linux (Swift 6.4). The SwiftUI/WidgetKit/ActivityKit
-code was syntax-checked only (no Apple SDKs off a Mac), so expect a few compiler fixes on the first build.
+What was and wasn't checked: `MhsCore` is tested on Linux and macOS. All four targets build with Xcode 26.4
+(`xcodebuild -scheme MhsToday -destination 'generic/platform=iOS Simulator' build`; don't pass `-sdk`, it would
+force the watch targets onto the iOS SDK), and the iPhone and watch apps start in the iOS 26.4 and watchOS 26.4
+simulators. Widgets, the Live Activity and a real device have not been tried yet.
 
 ## Sign in
 
