@@ -10,9 +10,8 @@ A native Connect IQ widget (Monkey C) for Forerunner, fenix, Venu, vivoactive an
 - The school calendar and your classes are fetched through the phone and saved on the watch, so it works offline.
   The schedule logic (`source/Schedule.mc`) is a port of the same logic the other apps use.
 
-**Status: written, not compiled.** Garmin's compiler needs the watch models' device files, which the Connect IQ SDK
-Manager downloads only after signing in to a Garmin developer account; that wasn't possible when this was written, so
-the code has not been through `monkeyc`. Expect to fix a compile error or two on the first build.
+**Status: compiles, not run yet.** `monkeyc` (Connect IQ SDK 9.3.1) builds it for every watch in `manifest.xml`. It has
+not been run on a watch or in Garmin's simulator yet, so expect to fix things on the first run.
 
 ## Build
 

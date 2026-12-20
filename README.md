@@ -14,7 +14,7 @@ server.
 | Android phone (Android 8+): the site's pages built in, Simple mode, home-screen widget | [`phone/`](phone) | Done (lesson plans and Admin stay on the site) |
 | iPhone and iPad: SwiftUI app, widgets, lock-screen widgets, **Live Activity** | [`apple/`](apple) | Builds in Xcode 26.4 and runs in the simulator; not tried on a real iPhone yet |
 | Apple Watch: app, complications, Smart Stack card | [`apple/`](apple) | Same (watch simulator) |
-| Garmin (Forerunner, Venu, fenix…): widget and glance | [`garmin/`](garmin) | Written, not compiled yet (needs Garmin's device files) |
+| Garmin (Forerunner, Venu, fenix…): widget and glance | [`garmin/`](garmin) | Compiles for every watch in its manifest (Connect IQ SDK 9.3.1); not run on a watch or in the simulator yet |
 
 **Class timer** (optional, off by default, a switch in every app's options): your class and the time left as an
 Android 16 Live Update / Wear OS Ongoing Activity ([`android-common/.../ClassTimer.kt`](android-common/src/main/kotlin/app/mhstoday/common/ClassTimer.kt)),
