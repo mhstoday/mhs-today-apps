@@ -53,6 +53,11 @@ Needs JDK 21 and the Android SDK (platform 37.2).
 ./gradlew :phone:assembleRelease     # the phone app
 ```
 
+GitHub builds both Android apps on every change to them on `main` (`.github/workflows/android-release.yml`) and,
+when the phone's or the watch's `versionName` is new, publishes a release with `mhs-today-phone.apk`,
+`mhs-today-phone-preview.apk` and `mhs-today-watch.apk`. To publish an update, bump `versionCode` and `versionName`.
+The Actions tab's "Run workflow" builds it by hand. The Apple and Garmin apps aren't built there yet.
+
 ## Signing in
 
 MHS Today signs in with Google only. The phone app has **Sign in with Google**: it starts the site's own
