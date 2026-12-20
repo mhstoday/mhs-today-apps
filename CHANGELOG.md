@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.5.2](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.1...v2.5.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **apple:** the watch no longer shows "Weekend" twice ([d85a5d7](https://github.com/mhstoday/mhs-today-apps/commit/d85a5d769d55fd71a4b06d39063bab36ba01af5a))
+* the Apple Watch app no longer shows "Weekend" twice ([f92ae08](https://github.com/mhstoday/mhs-today-apps/commit/f92ae084539f1376339efcf73ceda33c03bce4e1))
+
 ## [2.5.1](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.0...v2.5.1) (2026-12-20)
 
 
