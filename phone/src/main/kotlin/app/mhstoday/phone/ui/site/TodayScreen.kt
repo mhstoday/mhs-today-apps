@@ -119,9 +119,10 @@ fun TodayScreen(snap: Snapshot, go: (String) -> Unit) {
     val loader = rememberLoader(snap.signedIn, today.take(7)) {
         coroutineScope {
             val me = async { User.from(obj("/api/me").optJSONObject("user")) }
-            // (mhstoday.com shows events to signed-in people only now: signed out, Today goes on without them)
+            // (mhstoday.com shows events to signed-in people only now: signed out, Today goes on without them,
+            // offline too: the site's "sign in" answer is never saved, so there is no copy to fall back on)
             val events = async {
-                try { arr("/api/events").objects().map(Event::from) } catch (e: app.mhstoday.phone.data.SiteData.NotSignedIn) { if (snap.signedIn) throw e else emptyList() }
+                try { arr("/api/events").objects().map(Event::from) } catch (e: java.io.IOException) { if (snap.signedIn) throw e else emptyList() }
             }
             val notices = async { Notices.from(obj("/api/notices")) }
             val user = me.await()
