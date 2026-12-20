@@ -42,9 +42,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: sh tools/ci-android-sdk.sh "$RUNNER_TEMP/android-sdk"
-      - run: ./gradlew --no-daemon :phone:assembleRelease :wear:assembleRelease
+      - run: ./gradlew --no-daemon :phone:assembleRelease :phone:assemblePreview :wear:assembleRelease
       - name: Attach the APKs to the release
         run: |
           cp phone/build/outputs/apk/release/phone-release.apk "$RUNNER_TEMP/mhs-today-phone-$TAG.apk"
           cp wear/build/outputs/apk/release/wear-release.apk "$RUNNER_TEMP/mhs-today-wear-$TAG.apk"
-          gh release upload "$TAG" "$RUNNER_TEMP/mhs-today-phone-$TAG.apk" "$RUNNER_TEMP/mhs-today-wear-$TAG.apk" --clobber
+          # MHS Today (preview): sample data, installs next to the real app
+          cp "$(find phone/build/outputs/apk/preview -name '*.apk' | head -1)" "$RUNNER_TEMP/mhs-today-phone-preview-$TAG.apk"
+          gh release upload "$TAG" "$RUNNER_TEMP/mhs-today-phone-$TAG.apk" "$RUNNER_TEMP/mhs-today-phone-preview-$TAG.apk" "$RUNNER_TEMP/mhs-today-wear-$TAG.apk" --clobber

@@ -53,10 +53,11 @@ Needs JDK 21 and the Android SDK (platform 37.2).
 ./gradlew :phone:assembleRelease     # the phone app
 ```
 
-GitHub builds both Android apps on every change to them on `main` (`.github/workflows/android-release.yml`) and,
-when the phone's or the watch's `versionName` is new, publishes a release with `mhs-today-phone.apk`,
-`mhs-today-phone-preview.apk` and `mhs-today-watch.apk`. To publish an update, bump `versionCode` and `versionName`.
-The Actions tab's "Run workflow" builds it by hand. The Apple and Garmin apps aren't built there yet.
+Every pull request is tested on the homelab runner (`.github/workflows/test.yml`: the schedule logic, both Android
+apps built and linted, `MhsCore` in a Swift container). Releases come from release-please: merging its release pull
+request tags `vX.Y.Z` and attaches `mhs-today-phone`, `mhs-today-phone-preview` and `mhs-today-wear` APKs
+(`.github/workflows/release.yml`). Commits and pull request titles follow conventional commits. The Apple and Garmin
+apps aren't built there yet.
 
 ## Signing in
 
