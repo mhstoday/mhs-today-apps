@@ -1,5 +1,6 @@
 package app.mhstoday.watch
 
+import android.os.Build
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -102,12 +103,20 @@ class SimpleComplicationService : SuspendingTimelineComplicationDataSourceServic
                     RangedValueComplicationData.Builder(0f, 0f, 1f, description).setText(shortText).setTitle(plain(tiny)).setTapAction(tap).build()
                 } else {
                     val total = (minutesLeft * 60).toFloat()
-                    // seconds left, counted by the watch face from the platform clock
-                    val left = DynamicInstant.platformTimeWithSecondsPrecision()
-                        .durationUntil(DynamicInstant.withSecondsPrecision(Instant.ofEpochMilli(untilMs)))
-                        .toIntSeconds().asFloat()
-                    RangedValueComplicationData.Builder(left, total, 0f, total, description)
-                        .setText(shortText).setTitle(plain(tiny)).setTapAction(tap).build()
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        // seconds left, counted by the watch face from the platform clock
+                        val left = DynamicInstant.platformTimeWithSecondsPrecision()
+                            .durationUntil(DynamicInstant.withSecondsPrecision(Instant.ofEpochMilli(untilMs)))
+                            .toIntSeconds().asFloat()
+                        RangedValueComplicationData.Builder(left, total, 0f, total, description)
+                            .setText(shortText).setTitle(plain(tiny)).setTapAction(tap).build()
+                    } else {
+                        // Wear OS 3 (before Android 13) has no self-counting values: the ring is as full as it
+                        // was at the last update, and the text still counts down by itself
+                        val left = ((untilMs - System.currentTimeMillis()) / 1000f).coerceIn(0f, total)
+                        RangedValueComplicationData.Builder(left, 0f, total, description)
+                            .setText(shortText).setTitle(plain(tiny)).setTapAction(tap).build()
+                    }
                 }
             }
             else -> null
