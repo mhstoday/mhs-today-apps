@@ -1,0 +1,5 @@
+<properties>
+    <property id="session" type="string"></property>
+    <property id="classTimer" type="boolean">false</property>
+    <property id="h24" type="boolean">false</property>
+</properties>

@@ -1,0 +1,12 @@
+<settings>
+    <!-- The class timer is optional (off until you turn it on): the glance then names your class and counts down to the bell. -->
+    <setting propertyKey="@Properties.classTimer" title="@Strings.TimerTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.h24" title="@Strings.H24Title">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.session" title="@Strings.SessionTitle" prompt="@Strings.SessionPrompt">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+</settings>

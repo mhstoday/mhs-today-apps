@@ -1,0 +1,7 @@
+<strings>
+    <string id="AppName">MHS Today</string>
+    <string id="SessionTitle">Session (from mhstoday.com)</string>
+    <string id="SessionPrompt">Paste the __Host-mhs_sid cookie value to see your own classes</string>
+    <string id="TimerTitle">Class timer in the glance</string>
+    <string id="H24Title">24-hour clock</string>
+</strings>
