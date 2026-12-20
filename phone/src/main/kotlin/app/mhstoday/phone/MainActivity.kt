@@ -87,6 +87,18 @@ class MainActivity : ComponentActivity() {
             // signed out (here or because the session ended): pages for signed-in people go back to Today
             LaunchedEffect(snap.signedIn) { if (!snap.signedIn && screen in SIGNED_IN_ONLY) stack = listOf(TODAY) }
 
+            // the optional class timer needs the notification permission on Android 13+: ask when it is turned on,
+            // and turn it back off if it was refused
+            val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                if (!granted) repo.setOptions(repo.state.value.options.copy(liveTimer = false))
+                else app.mhstoday.common.ClassTimer.update(this@MainActivity)
+            }
+            LaunchedEffect(snap.options.liveTimer) {
+                if (snap.options.liveTimer && app.mhstoday.common.ClassTimer.needsPermission(this@MainActivity))
+                    askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
             val keepOn = snap.options.keepAwake && screen == SIMPLE
             DisposableEffect(keepOn) {
                 if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

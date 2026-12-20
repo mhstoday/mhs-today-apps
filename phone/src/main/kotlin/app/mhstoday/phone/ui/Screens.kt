@@ -98,6 +98,15 @@ private fun OptionFields(o: Options, theme: String, app: Boolean, onChange: (Opt
     Toggle("24-hour clock", o.h24, theme) { onChange(o.copy(h24 = it)) }
     Toggle("Time left in minutes only", o.minutes, theme) { onChange(o.copy(minutes = it)) }
     if (app) Toggle("Keep the screen on", o.keepAwake, theme) { onChange(o.copy(keepAwake = it)) }
+    if (app) {
+        Heading("Class timer", theme)
+        Toggle("Show class and time left", o.liveTimer, theme) { onChange(o.copy(liveTimer = it)) }
+        Text(
+            "While it's on, a notification (a Live Update on Android 16) names your class and counts down to the bell, " +
+                "on the lock screen and the status bar. It is off until you turn it on.",
+            color = foreground(theme).copy(alpha = 0.7f), fontSize = 14.sp,
+        )
+    }
     Heading("Look", theme)
     Choice("Background", THEMES, o.theme, theme) { onChange(o.copy(theme = it)) }
     Choice("Color", ACCENTS, o.accent, theme) { onChange(o.copy(accent = it)) }

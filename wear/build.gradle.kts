@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.work.runtime)
     implementation(libs.wear.input)
+    implementation(libs.wear.ongoing)
     implementation(libs.wear.tiles)
     implementation(libs.wear.protolayout)
     implementation(libs.concurrent.futures)
