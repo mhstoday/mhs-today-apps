@@ -10,3 +10,4 @@ apple/MhsCore/.build/
 apple/MhsCore/Tests/MhsCoreTests/Resources/fixture.json
 apple/**/*.xcodeproj
 apple/**/xcuserdata/
+__pycache__/
