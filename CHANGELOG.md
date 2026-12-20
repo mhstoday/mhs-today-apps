@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.5.3](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.2...v2.5.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **garmin:** import Toybox.Graphics so the app compiles ([0342bf5](https://github.com/mhstoday/mhs-today-apps/commit/0342bf5b3d87d51c75b7825a26c77ec1c6291c56))
+* the Garmin app compiles ([a3e3f1f](https://github.com/mhstoday/mhs-today-apps/commit/a3e3f1f48bd40168172b6cb233ec0dbe74fcfea6))
+
 ## [2.5.2](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.1...v2.5.2) (2026-12-20)
 
 
