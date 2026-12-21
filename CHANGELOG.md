@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.7.2](https://github.com/mhstoday/mhs-today-apps/compare/v2.7.1...v2.7.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* centre the settings, account and sign-in pages on tablets and iPads ([615e7fd](https://github.com/mhstoday/mhs-today-apps/commit/615e7fdf9313ae028c05089939e55afef275c82e))
+* centre the settings, account and sign-in pages on tablets and iPads ([52c924d](https://github.com/mhstoday/mhs-today-apps/commit/52c924da359f8a9fab27503c0b1de0f883c69d06))
+
 ## [2.7.1](https://github.com/mhstoday/mhs-today-apps/compare/v2.7.0...v2.7.1) (2026-12-21)
 
 
