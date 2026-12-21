@@ -58,6 +58,8 @@ class MhsApp extends Application.AppBase {
 }
 
 // The current Simple-mode state from the saved copy, or null before the first sync.
+// (:glance) because the glance uses it too: without it the glance crashed ("Illegal Access") on the watch.
+(:glance)
 function mhsState() as Dictionary? {
     var cal = Storage.getValue("cal");
     if (!(cal instanceof Dictionary)) { return null; }

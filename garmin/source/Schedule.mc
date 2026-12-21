@@ -6,6 +6,7 @@ import Toybox.Time.Gregorian;
 // are tested against 28,800 answers from the site's own JavaScript). Everything is worked out on the watch from the
 // saved calendar, so it keeps working with no connection. Times are minutes since midnight (the watch's clock; it
 // is assumed to be in the school's time zone, Central).
+(:glance)
 module Schedule {
     const LETTERS = ["A", "B", "C", "D"];
     const LUNCH_HOUR = 4;
