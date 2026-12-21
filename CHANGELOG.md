@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.7.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.6.2...v2.7.0) (2026-12-21)
+
+
+### Features
+
+* sign in with Google in the iPhone app, and one clean sign-in screen on both phones ([117acd7](https://github.com/mhstoday/mhs-today-apps/commit/117acd7debf3f9ecf580ad2f3a0713239c8b3b05))
+* sign in with Google in the iPhone app, and one clean sign-in screen on both phones ([01aafa5](https://github.com/mhstoday/mhs-today-apps/commit/01aafa53342372b77eddc783b79e8ef679a9fb65))
+
+
+### Bug Fixes
+
+* **apple:** show the release version in the iPhone and watch apps instead of 1.0 ([053b4a4](https://github.com/mhstoday/mhs-today-apps/commit/053b4a48517d2afcc5a799b2c634c86d9a4fad12))
+* **apple:** show the release version in the iPhone and watch apps instead of 1.0 ([8967bd3](https://github.com/mhstoday/mhs-today-apps/commit/8967bd3c65d898904192dea6736ebcf1fe9e70c0))
+
 ## [2.6.2](https://github.com/mhstoday/mhs-today-apps/compare/v2.6.1...v2.6.2) (2026-12-21)
 
 
