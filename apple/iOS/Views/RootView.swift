@@ -144,7 +144,7 @@ struct MoreSheet: View {
             .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 24).frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(c.card)
-        .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationBackground(c.card)
+        .presentationDetents([.fraction(0.8), .large]).presentationDragIndicator(.visible).presentationBackground(c.card)
     }
 
     private static let sitePages: [(title: String, sub: String, path: String)] = [

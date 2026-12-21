@@ -8,7 +8,24 @@ import Security
 /// The calendar, your classes and the options live in the app group's folder; the session itself stays in this
 /// device's Keychain (the widgets don't need it; the watch gets its own copy from the phone, see WatchLink).
 enum MhsEnv {
-    static let groupID = "group.app.mhstoday"
+    /// The app group the targets share. Normally "group.app.mhstoday"; an app re-signed for sideloading (iloader,
+    /// AltStore, a free Apple ID) gets a group with another name, written in its provisioning profile, so that one
+    /// is looked up. Without this the widgets of a sideloaded app never saw the app's saved copy.
+    static let groupID: String = {
+        let wanted = "group.app.mhstoday"
+        if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: wanted) != nil { return wanted }
+        return profileGroups().first { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil } ?? wanted
+    }()
+
+    /// The app groups in this bundle's embedded.mobileprovision (a signed blob with a property list inside).
+    private static func profileGroups() -> [String] {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let from = data.range(of: Data("<?xml".utf8)), let to = data.range(of: Data("</plist>".utf8), in: from.lowerBound..<data.endIndex),
+              let plist = (try? PropertyListSerialization.propertyList(from: data.subdata(in: from.lowerBound..<to.upperBound), format: nil)) as? [String: Any],
+              let ent = plist["Entitlements"] as? [String: Any] else { return [] }
+        return ent["com.apple.security.application-groups"] as? [String] ?? []
+    }
     static var defaults: UserDefaults { UserDefaults(suiteName: groupID) ?? .standard }
     static var folder: URL {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID)

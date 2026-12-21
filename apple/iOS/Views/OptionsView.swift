@@ -22,6 +22,8 @@ struct SimplePage<Content: View>: View {
             }
             .padding(.horizontal, 20).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
         }
+        .defaultScrollAnchor(debugScrollAnchor)
+        .overlay(alignment: .top) { StatusBarCover(color: Palette.background(theme)) }
         .background(Palette.background(theme).ignoresSafeArea())
     }
 }
@@ -52,6 +54,13 @@ struct OptionsView: View {
             toggle("Show class and time left", \.classTimer, fg, accent)
             if o.classTimer && !ActivityAuthorizationInfo().areActivitiesEnabled {
                 Text("Live Activities are off for MHS Today. Turn them on in Settings › MHS Today.").font(.system(size: 14)).foregroundStyle(accent).padding(.bottom, 4)
+            }
+            if o.classTimer && ActivityAuthorizationInfo().areActivitiesEnabled {
+                // a Live Activity only exists during a school day, and iOS only lets an open app start one
+                let live = model.snap.timeline()?.entries.first?.moment(now: Date()) != nil
+                Text(live ? "On now: look at your lock screen or the Dynamic Island."
+                          : "Nothing to count down right now. Open MHS Today once during the school day and the timer starts, then follows the bells.")
+                    .font(.system(size: 14)).foregroundStyle(accent).padding(.bottom, 4).fixedSize(horizontal: false, vertical: true)
             }
             Text("While it's on, a Live Activity on your lock screen and Dynamic Island (and on a paired Apple Watch) names your class and counts down to the bell. It is off until you turn it on.")
                 .font(.system(size: 14)).foregroundStyle(fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)

@@ -13,12 +13,25 @@ final class AppModel: ObservableObject {
 
     init() { snap = AppModel.preview(repo.load()) }
 
-    /// Debug builds started with `-demo YES` show a sample student's classes (as the Android preview build does),
-    /// to see the signed-in pages in the simulator without an account. Nothing is saved.
+    /// Debug builds only, for simulator screenshots. `-demo YES` shows a sample student's classes (as the Android
+    /// preview build does), to see the signed-in pages without an account. Nothing is saved.
     private static func preview(_ s: Snapshot) -> Snapshot {
         #if DEBUG
-        guard UserDefaults.standard.bool(forKey: "demo") else { return s }
+        let args = UserDefaults.standard
         var d = s
+        // `-at 2026-12-21T10:05`: pretend it is that moment (school time), to look at a school day on a weekend
+        if let at = args.string(forKey: "at"), let cal = d.calendar {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm"
+            f.timeZone = TimeZone(identifier: cal.tz) ?? .current
+            if let t = f.date(from: at) { d.offsetMs = Int64(t.timeIntervalSinceNow * 1000) }
+        }
+        // `-theme light|dark|black`, `-accent blue|green|pink|plain|gold`: Simple mode's look, without saving it
+        if let t = args.string(forKey: "theme") { d.options.theme = t }
+        if let a = args.string(forKey: "accent") { d.options.accent = a }
+        if args.bool(forKey: "seconds") { d.options.seconds = true }
+        if args.bool(forKey: "timer") { d.options.classTimer = true }   // the Live Activity, without saving the option
+        guard args.bool(forKey: "demo") else { return d }
         d.signedIn = true; d.userName = "Sam Student"; d.signInEnded = false
         d.classes = [
             "yellow": SchoolClass(name: "English 10", teacher: "Ms. Park", room: "214"),

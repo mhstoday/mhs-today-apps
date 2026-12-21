@@ -233,6 +233,7 @@ struct SitePage<Content: View>: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(debugScrollAnchor)
         .background(c.bg)
         .refreshable { await model.refreshAll() }
     }
@@ -247,6 +248,14 @@ struct PageTitle: View {
             if let sub { Muted(sub) }
         }.frame(maxWidth: 720, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// Debug builds started with `-bottom YES` open every page scrolled to its end (simulator screenshots can't scroll).
+var debugScrollAnchor: UnitPoint {
+    #if DEBUG
+    if UserDefaults.standard.bool(forKey: "bottom") { return .bottom }
+    #endif
+    return .top
 }
 
 /// "just now", "5 min ago", "3 h ago", "2 days ago": as the Android app says it.
