@@ -21,8 +21,14 @@ struct WatchProvider: TimelineProvider {
     func placeholder(in context: Context) -> WatchEntry { WatchEntry(date: .now, short: "Chemistry", title: "Hour 3 – Chemistry", next: nil, until: .now.addingTimeInterval(1800), relevant: false) }
     func getSnapshot(in context: Context, completion: @escaping (WatchEntry) -> Void) { completion(entries().first ?? placeholder(in: context)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<WatchEntry>) -> Void) {
-        let e = entries()
-        completion(Timeline(entries: e.isEmpty ? [placeholder(in: context)] : e, policy: .after(.now.addingTimeInterval(6 * 3600))))
+        let done = Handoff(call: completion)
+        Task {
+            // nothing saved yet: the calendar is public, so get it here instead of waiting for the app to be opened
+            if MhsEnv.repo.load().timeline() == nil { _ = await MhsEnv.repo.sync() }
+            let e = entries()
+            let none = [WatchEntry(date: .now, short: "MHS Today", title: "MHS Today", next: "Getting the calendar…", until: nil, relevant: false)]
+            done.call(Timeline(entries: e.isEmpty ? none : e, policy: .after(.now.addingTimeInterval(e.isEmpty ? 15 * 60 : 6 * 3600))))
+        }
     }
     private func entries() -> [WatchEntry] {
         let snap = MhsEnv.repo.load()

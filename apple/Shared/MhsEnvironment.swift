@@ -60,3 +60,6 @@ struct KeychainTokenStore: TokenStore {
         SecItemAdd(q as CFDictionary, nil)
     }
 }
+
+/// Carries a system callback (a widget's completion handler) into a Task; it is only ever called once, from there.
+struct Handoff<T>: @unchecked Sendable { let call: T }

@@ -43,7 +43,10 @@ class SimpleComplicationService : SuspendingTimelineComplicationDataSourceServic
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
         val type = request.complicationType
         return try {
-            val snap = Repo.get(this).state.value
+            val repo = Repo.get(this)
+            // nothing saved yet: get the (public) calendar here instead of asking for the app to be opened
+            if (repo.state.value.timeline() == null) try { kotlinx.coroutines.withTimeoutOrNull(8_000) { repo.sync() } } catch (_: Exception) {}
+            val snap = repo.state.value
             val day = snap.timeline()
                 ?: return ComplicationDataTimeline(data(type, null, null) ?: return null, emptyList())
             val first = day.entries.first()
@@ -79,10 +82,10 @@ class SimpleComplicationService : SuspendingTimelineComplicationDataSourceServic
         val tap = openApp()
         if (st == null) { // no calendar saved yet
             return when (type) {
-                ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain("MHS"), plain("MHS Today: open the app"))
+                ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain("MHS"), plain("MHS Today: getting the calendar"))
                     .setTapAction(tap).build()
-                ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("MHS Today"), plain("MHS Today: open the app"))
-                    .setTitle(plain("Open the app")).setTapAction(tap).build()
+                ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(plain("MHS Today"), plain("MHS Today: getting the calendar"))
+                    .setTitle(plain("Getting the calendar…")).setTapAction(tap).build()
                 else -> null
             }
         }

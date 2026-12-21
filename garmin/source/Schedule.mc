@@ -171,6 +171,14 @@ module Schedule {
         var out = {:schoolDay => false, :letter => null, :title => "No school", :left => null, :label => "", :next => "", :inClass => false};
         if (!isSchoolDay(cal, nowEd)) {
             out[:title] = (weekday(nowEd) >= 6) ? "Weekend" : "No school";
+            // when school is back, like the other apps: "Back tomorrow · Day C"
+            for (var d = 1; d <= 21; d++) {
+                if (isSchoolDay(cal, nowEd + d)) {
+                    var l = letterFor(cal, nowEd + d);
+                    out[:next] = ((d == 1) ? "Back tomorrow" : "Back in " + d.format("%d") + " days") + ((l != null) ? " · Day " + l : "");
+                    break;
+                }
+            }
             return out;
         }
         var letter = letterFor(cal, nowEd);

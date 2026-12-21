@@ -69,7 +69,7 @@ class SimpleWidget : AppWidgetProvider() {
                     // never leave a blank widget: say so, and try again at the next alarm
                     Log.e(TAG, "couldn't draw the widget", e)
                     nextMs = System.currentTimeMillis() + 15 * 60_000
-                    message(context, snap.widgetOptions, "Open MHS Today")
+                    message(context, snap.widgetOptions, "MHS Today · updating…")
                 }
                 manager.updateAppWidget(id, views)
             }
@@ -82,7 +82,11 @@ class SimpleWidget : AppWidgetProvider() {
         private fun build(context: Context, snap: Snapshot, size: Bundle): Pair<RemoteViews, Long?> {
             val o = snap.widgetOptions
             val now = System.currentTimeMillis()
-            val day = snap.timeline(o, now) ?: return message(context, o, "Open MHS Today once to get the school calendar") to null
+            val day = snap.timeline(o, now) ?: run {
+                // nothing saved yet: the widget gets the (public) calendar itself, and is redrawn when it arrives
+                app.mhstoday.common.SyncWorker.now(context)
+                return message(context, o, "Getting the school calendar…") to now + 15 * 60_000
+            }
             val entry = day.entries.firstOrNull() ?: return message(context, o, "MHS Today") to day.midnightMs
             val st = entry.state
             val fg = foreground(o.theme).toArgb()

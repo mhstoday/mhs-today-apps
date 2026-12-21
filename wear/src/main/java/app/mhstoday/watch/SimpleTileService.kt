@@ -42,7 +42,11 @@ import java.util.Locale
 class SimpleTileService : TileService() {
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
         SuspendToFutureAdapter.launchFuture {
-            val snap = Repo.get(this@SimpleTileService).state.value
+            val repo = Repo.get(this@SimpleTileService)
+            // nothing saved yet: get the (public) calendar here instead of asking for the app to be opened
+            if (repo.state.value.timeline(repo.state.value.widgetOptions) == null)
+                try { kotlinx.coroutines.withTimeoutOrNull(8_000) { repo.sync() } } catch (_: Exception) {}
+            val snap = repo.state.value
             try {
                 buildTile(snap, supportsLiveText(requestParams))
             } catch (e: Exception) {
@@ -66,7 +70,7 @@ class SimpleTileService : TileService() {
 
     private fun buildTile(snap: Snapshot, live: Boolean): TileBuilders.Tile {
         val o = snap.widgetOptions
-        val day = snap.timeline(o) ?: return messageTile(o, "Open the app once to get the calendar")
+        val day = snap.timeline(o) ?: return messageTile(o, "Getting the school calendar…")
         val timeline = TimelineBuilders.Timeline.Builder()
         for (e in day.entries) timeline.addTimelineEntry(entry(e.startMs, e.endMs, stateLayout(e, day.mode, o, day.zone, live)))
         return TileBuilders.Tile.Builder()
