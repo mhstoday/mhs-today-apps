@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.7.1](https://github.com/mhstoday/mhs-today-apps/compare/v2.7.0...v2.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **apple:** the version shown in the apps follows the release number ([c988c6d](https://github.com/mhstoday/mhs-today-apps/commit/c988c6d89de5b99be2bb820bfbc3702c7b84534e))
+* **apple:** the version shown in the apps follows the release number ([49ee2ed](https://github.com/mhstoday/mhs-today-apps/commit/49ee2edf6228ba9383f74789985ba63c1a94690d))
+
 ## [2.7.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.6.2...v2.7.0) (2026-12-21)
 
 
