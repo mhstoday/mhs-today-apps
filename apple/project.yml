@@ -39,6 +39,8 @@ targets:
       path: iOS/Info.plist
       properties:
         CFBundleDisplayName: MHS Today
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: false
@@ -68,6 +70,8 @@ targets:
       path: Widgets/Info.plist
       properties:
         CFBundleDisplayName: MHS Today
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -93,6 +97,8 @@ targets:
       path: Watch/Info.plist
       properties:
         CFBundleDisplayName: MHS Today
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKCompanionAppBundleIdentifier: app.mhstoday.ios
         WKApplication: true
     settings:
@@ -118,6 +124,8 @@ targets:
       path: WatchWidgets/Info.plist
       properties:
         CFBundleDisplayName: MHS Today
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
