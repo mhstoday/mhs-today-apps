@@ -57,10 +57,13 @@ fun Page(title: String, onBack: () -> Unit, theme: String, content: @Composable 
     Column(
         Modifier.fillMaxSize().background(background(theme)).safeDrawingPadding().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, // on a tablet the page sits in the middle, not at the left edge
     ) {
-        TextButton(onClick = onBack) { Text("‹ Back", color = fg) }
-        Text(title, color = fg, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
-        Column(Modifier.widthIn(max = 560.dp), content = content)
+        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+            TextButton(onClick = onBack) { Text("‹ Back", color = fg) }
+            Text(title, color = fg, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+            content()
+        }
     }
 }
 

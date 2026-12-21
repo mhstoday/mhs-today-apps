@@ -18,9 +18,10 @@ struct SimplePage<Content: View>: View {
                     Text("‹ Back").font(.system(size: 14, weight: .medium)).foregroundStyle(fg).padding(.horizontal, 12).frame(height: 40).contentShape(Rectangle())
                 }.buttonStyle(.plain)
                 Text(title).font(.system(size: 28, weight: .bold)).foregroundStyle(fg).padding(.vertical, 8)
-                VStack(alignment: .leading, spacing: 0) { content }.frame(maxWidth: 560, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) { content }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+            // on an iPad the page sits in the middle, not at the left edge
+            .frame(maxWidth: 560, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 12).frame(maxWidth: .infinity)
         }
         .defaultScrollAnchor(debugScrollAnchor)
         .overlay(alignment: .top) { StatusBarCover(color: Palette.background(theme)) }
