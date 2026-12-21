@@ -10,7 +10,7 @@ struct SimpleView: View {
     var body: some View {
         let o = model.snap.options
         let fg = Palette.foreground(o.theme)
-        ZStack {
+        ZStack(alignment: .top) {
             Palette.background(o.theme).ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 0) {
@@ -26,7 +26,9 @@ struct SimpleView: View {
                 }
                 .padding(.horizontal, 20).padding(.vertical, 12)
             }
+            .defaultScrollAnchor(debugScrollAnchor)
             .refreshable { await model.refreshAll() }
+            StatusBarCover(color: Palette.background(o.theme))
         }
         // "Keep the screen on" holds while this page is showing
         .onAppear { UIApplication.shared.isIdleTimerDisabled = o.keepAwake }
@@ -87,6 +89,12 @@ struct SimpleView: View {
             if parts.count > 1, !parts[1].isEmpty { Text(parts[1]).font(.system(size: 24)).foregroundStyle(fg.opacity(0.8)) }
         }.foregroundStyle(fg)
     }
+}
+
+/// Keeps scrolled text from showing through behind the clock and battery at the top of a full-screen page.
+struct StatusBarCover: View {
+    let color: Color
+    var body: some View { Color.clear.frame(height: 0).frame(maxWidth: .infinity).background(color.ignoresSafeArea(edges: .top)) }
 }
 
 /// The outlined pill buttons of Simple mode and its pages (Material's OutlinedButton).
