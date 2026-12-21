@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.6.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.3...v2.6.0) (2026-12-21)
+
+
+### Features
+
+* **apple:** give the iPhone app the Android app's look ([fcb8857](https://github.com/mhstoday/mhs-today-apps/commit/fcb885733679edb78334ac902c5ddd167ae39bec))
+* **apple:** give the iPhone app the Android app's look ([8dff5e6](https://github.com/mhstoday/mhs-today-apps/commit/8dff5e605f37c9a2b24d6d4a9834e0a59375d7d2))
+
+
+### Bug Fixes
+
+* **garmin:** stop the glance crashing on first draw ([242adb1](https://github.com/mhstoday/mhs-today-apps/commit/242adb1ff274c32760120ebc2ab58393e8940839))
+* **garmin:** stop the glance crashing on first draw ([fa07f56](https://github.com/mhstoday/mhs-today-apps/commit/fa07f5635798c3b29d6212bc06c1fee51486c464))
+
 ## [2.5.3](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.2...v2.5.3) (2026-12-20)
 
 
