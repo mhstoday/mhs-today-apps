@@ -29,17 +29,30 @@ struct SimpleProvider: TimelineProvider {
         SimpleEntry(date: .now, title: "Hour 3 – Chemistry", short: "Chemistry", next: "Next: Hour 4 · 10:56 AM", dayLine: "Day C",
                     until: .now.addingTimeInterval(38 * 60), blockColor: 0xC62828, signedIn: true, options: Options(), empty: false)
     }
-    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) { completion(entries(from: .now).first ?? placeholder(in: context)) }
+    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) {
+        // the widget gallery shows a real-looking sample until there is a saved calendar
+        let first = entries(from: .now).first
+        completion(first.map { $0.empty && context.isPreview ? placeholder(in: context) : $0 } ?? placeholder(in: context))
+    }
     func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
-        let list = entries(from: .now)
-        // asked again at the end of the saved timeline (about three days), or sooner when the app saves new data
-        completion(Timeline(entries: list.isEmpty ? [placeholder(in: context)] : list, policy: .after(.now.addingTimeInterval(6 * 3600))))
+        // nothing saved yet (the app was never opened, or its copy can't be reached): the school calendar is
+        // public, so the widget gets it itself rather than asking you to open the app
+        let done = Handoff(call: completion), sample = placeholder(in: context)
+        Task {
+            let missing = MhsEnv.repo.load().timeline(now: .now) == nil
+            if missing { _ = await MhsEnv.repo.sync() }
+            let list = entries(from: .now)
+            let ok = list.first?.empty == false
+            // asked again at the end of the saved timeline (about three days), or sooner when the app saves new data;
+            // with no calendar yet (no connection), again in a few minutes
+            done.call(Timeline(entries: list.isEmpty ? [sample] : list, policy: .after(.now.addingTimeInterval(ok ? 6 * 3600 : 15 * 60))))
+        }
     }
 
     private func entries(from now: Date) -> [SimpleEntry] {
         let snap = MhsEnv.repo.load()
         guard let tl = snap.timeline(now: now) else {
-            return [SimpleEntry(date: now, title: "Open MHS Today", short: "Open the app", next: nil, dayLine: "", until: nil, blockColor: nil,
+            return [SimpleEntry(date: now, title: "MHS Today", short: "MHS Today", next: "Getting the school calendar…", dayLine: "", until: nil, blockColor: nil,
                                 signedIn: false, options: snap.options, empty: true)]
         }
         return tl.entries.prefix(60).map { e in

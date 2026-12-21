@@ -84,7 +84,7 @@ class MhsView extends WatchUi.View {
         var h = dc.getHeight();
         var st = mhsState();
         if (st == null) {
-            dc.drawText(w / 2, h / 2, Graphics.FONT_SMALL, "Open the phone to load\nthe school calendar", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(w / 2, h / 2, Graphics.FONT_SMALL, "Getting the school\ncalendar from your phone…", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
         if (st[:letter] != null) {
@@ -104,8 +104,8 @@ class MhsView extends WatchUi.View {
     }
 }
 
-// The glance (the widget's small card in the glance loop). The class timer is optional: off, it shows the day letter;
-// on (Garmin Connect app > MHS Today > Settings), it names your class and counts down to the bell.
+// The glance (the widget's small card in the glance loop): it names the block you are in and counts down to the bell,
+// or says what the day is (weekend, day off) and what comes next.
 (:glance)
 class MhsGlance extends WatchUi.GlanceView {
     function initialize() { GlanceView.initialize(); }
@@ -116,12 +116,15 @@ class MhsGlance extends WatchUi.GlanceView {
         var line1 = "MHS Today";
         var line2 = "";
         if (st != null) {
-            if (Properties.getValue("classTimer") == true && st[:left] != null) {
+            if (st[:left] != null) {
                 line1 = st[:title];
                 line2 = Schedule.countdown(st[:left]) + " " + st[:label];
             } else {
-                line2 = (st[:letter] != null) ? "Day " + st[:letter] : st[:title];
+                line1 = st[:title];
+                line2 = (st[:next] != null && !st[:next].equals("")) ? st[:next] : ((st[:letter] != null) ? "Day " + st[:letter] : "MHS Today");
             }
+        } else {
+            line2 = "Tap to load the calendar";
         }
         dc.drawText(0, dc.getHeight() * 0.25, Graphics.FONT_GLANCE, line1, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.drawText(0, dc.getHeight() * 0.7, Graphics.FONT_GLANCE, line2, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
