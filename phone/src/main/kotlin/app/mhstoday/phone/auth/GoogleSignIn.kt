@@ -27,6 +27,9 @@ import java.net.URL
  *    itself, with its cookie. The site answers with a session of the app's own.
  */
 object GoogleSignIn {
+    /** The site can't hand the answer back to the app yet, and this phone doesn't open mhstoday.com links in the app. */
+    class NeedsLinkSetting : IOException("One setting is needed first.")
+
     const val HOST = "mhstoday.com"
     private const val PENDING = "__Host-mhs_login" // the site's sign-in cookie (src/app.js, PENDING)
     private const val PREFS = "signin"
@@ -53,11 +56,15 @@ object GoogleSignIn {
     /** Steps 1 and 2: start the site's sign-in and open Google's page. */
     suspend fun start(context: Context) {
         val google = withContext(Dispatchers.IO) {
-            val conn = open("/auth/google?next=%2Findex.html", null)
+            // app=1: the site hands Google's answer back through the app's own link (mhstoday://), so no setting
+            // is needed. A site without that yet sends the answer to mhstoday.com, which needs "Open by default".
+            val conn = open("/auth/google?app=1&next=index.html", null)
             try {
                 conn.responseCode
                 val location = conn.getHeaderField("Location") ?: throw IOException("mhstoday.com didn't answer. Try again in a minute.")
                 if (!location.startsWith("https://accounts.google.com/")) throw IOException(errorText(location))
+                val handedBack = Uri.parse(location).getQueryParameter("state")?.startsWith("app.") == true
+                if (!handedBack && !linksAllowed(context)) throw NeedsLinkSetting()
                 val pending = cookie(conn, PENDING) ?: throw IOException("mhstoday.com didn't start the sign-in. Try again.")
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString(KEY_PENDING, pending).putLong(KEY_AT, System.currentTimeMillis()).apply()
@@ -94,6 +101,8 @@ object GoogleSignIn {
         "state" -> "That sign-in expired. Start again."
         "busy" -> "Too many people are signing in right now. Wait a minute and try again."
         "config" -> "Sign-in isn't set up on mhstoday.com right now."
+        "paused" -> "Sign-in is paused on mhstoday.com right now. Try again later."
+        "locked" -> "Sign-in is turned off on mhstoday.com right now."
         else -> "Google sign-in didn't work. Try again."
     }
 

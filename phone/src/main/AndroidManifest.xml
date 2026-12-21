@@ -54,6 +54,16 @@
                 <data android:host="mhstoday.com" />
                 <data android:path="/auth/google/callback" />
             </intent-filter>
+            <!-- The same answer handed on by the site (a sign-in started with ?app=1): the app's own link, which
+                 needs no setting. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mhstoday" />
+                <data android:host="auth" />
+                <data android:path="/google/callback" />
+            </intent-filter>
         </activity>
 
         <activity

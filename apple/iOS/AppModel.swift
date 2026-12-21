@@ -10,6 +10,7 @@ final class AppModel: ObservableObject {
     @Published var signInMessage: String?
     private let repo = MhsEnv.repo
     let timer = ClassTimerController()
+    private let google = GoogleSignIn()
 
     init() { snap = AppModel.preview(repo.load()) }
 
@@ -84,6 +85,19 @@ final class AppModel: ObservableObject {
         switch await repo.link(pasted) {
         case .linked: signInMessage = nil; reload(); return true
         case .failed(let m): signInMessage = m; return false
+        }
+    }
+
+    /// "Sign in with Google": the system's sign-in sheet, then the new session is linked like a pasted one.
+    func signInWithGoogle() async -> Bool {
+        do {
+            let session = try await google.run()
+            return await signIn(with: session)
+        } catch is GoogleSignIn.Cancelled {
+            return false
+        } catch {
+            signInMessage = error.localizedDescription
+            return false
         }
     }
 

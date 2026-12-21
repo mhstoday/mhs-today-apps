@@ -251,7 +251,11 @@ private fun GoogleSection(fg: androidx.compose.ui.graphics.Color, onMessage: (St
     var allowed by remember { mutableStateOf(GoogleSignIn.linksAllowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = GoogleSignIn.linksAllowed(context) }
     var busy by remember { mutableStateOf(false) }
-    if (!allowed) {
+    // only when the site can't hand Google's answer straight back to the app (found out on the first try)
+    var needsSetting by rememberSaveable { mutableStateOf(false) }
+    Text("See your own classes, rooms and lunch here, on your widgets and on your watch.",
+        color = fg.copy(alpha = 0.85f), fontSize = 16.sp, modifier = Modifier.padding(bottom = 18.dp))
+    if (needsSetting && !allowed) {
         Text("First, one setting (once)", color = fg, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(
             "Google sends you back to mhstoday.com after signing in. Let MHS Today open that link: tap Open the setting, " +
@@ -261,13 +265,15 @@ private fun GoogleSection(fg: androidx.compose.ui.graphics.Color, onMessage: (St
         OutlinedButton(onClick = { GoogleSignIn.openLinkSettings(context) }) { Text("Open the setting", color = fg) }
         Spacer(Modifier.height(8.dp))
     }
-    Button(enabled = allowed && !busy, modifier = Modifier.fillMaxWidth().height(52.dp), onClick = {
+    Button(enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp), onClick = {
         busy = true
         scope.launch {
-            try { GoogleSignIn.start(context) } catch (e: Exception) { onMessage(e.message ?: "Google sign-in didn't start. Try again.") }
+            try { GoogleSignIn.start(context) }
+            catch (_: GoogleSignIn.NeedsLinkSetting) { needsSetting = true }
+            catch (e: Exception) { onMessage(e.message ?: "Google sign-in didn't start. Try again.") }
             busy = false
         }
     }) { Text(if (busy) "Opening Google…" else "Sign in with Google", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
-    Text("Use your school Google account. Google's page opens in Chrome; when you're done, you're back here, signed in.",
-        color = fg.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+    Text("Use your school Google account. Google's own page opens, and you come back here signed in.",
+        color = fg.copy(alpha = 0.6f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
 }
