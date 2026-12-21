@@ -19,7 +19,7 @@ class SignInLinkActivity : ComponentActivity() {
         val link = intent?.data
         if (link == null) { finish(); return }
         if (!GoogleSignIn.waiting(this)) {
-            GoogleSignIn.toBrowser(this, link)
+            if (link.scheme == "https") GoogleSignIn.toBrowser(this, link) // (the app's own link has nowhere else to go)
             finish()
             return
         }
