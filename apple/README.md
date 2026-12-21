@@ -6,7 +6,7 @@ them:
 | | |
 |---|---|
 | `MhsCore/` | The schedule logic and the mhstoday.com API in Swift, a port of `../shared`. **Tested**: `scripts/test-core.sh` checks it against the same 28,800 answers from the site's own JavaScript (it passes, on Linux and macOS). |
-| `iOS/` | The iPhone/iPad app: **Now** (Simple mode: clock, block you're in, countdown, what's next, the day's schedule), **Today** (any school day's schedule, Previous/Next), **Classes** (blocks, teachers, rooms, lunch, where each meets), **Settings** (options, the class timer, sign in/out). Works offline from the saved copy. |
+| `iOS/` | The iPhone/iPad app, laid out like the Android app (and the site on a phone): the blue bar with the M on top, pages as cards, the tabs at the bottom, More in a sheet. **Today** (the day and its letter, what's happening now, the schedule with your classes, Previous/Next, the next two weeks), **My classes**, **Simple mode** (clock, block you're in, countdown, what's next, the day's schedule) with its **Options**, and **Account** (sign in/out, update now). Works offline from the saved copy. |
 | `Widgets/` | Home-screen widgets (small, medium), lock-screen widgets (circular, rectangular, inline), and the **class timer Live Activity** (lock screen, Dynamic Island, and on a paired Apple Watch's Smart Stack). |
 | `Watch/` | The Apple Watch app: Now, schedule, settings. Signed in by the iPhone. |
 | `WatchWidgets/` | Watch-face complications (circular, corner, rectangular, inline) and a Smart Stack card with a live countdown. |
@@ -14,7 +14,7 @@ them:
 
 ## The class timer (optional)
 
-Settings › **Show class and time left**, off by default (the Apple Watch app has the same switch):
+Options › **Show class and time left**, off by default (the Apple Watch app has the same switch):
 
 - **iPhone**: a Live Activity names the class you're in and counts down to the bell, with a progress bar and what's
   next. The countdown ticks by itself. The class changes at each bell when the app updates the activity: when you
@@ -41,17 +41,29 @@ project: run the `MhsToday` scheme on a paired iPhone and the watch app installs
 What was and wasn't checked: `MhsCore` is tested on Linux and macOS. All four targets build with Xcode 26.4
 (`xcodebuild -scheme MhsToday -destination 'generic/platform=iOS Simulator' build`; don't pass `-sdk`, it would
 force the watch targets onto the iOS SDK), and the iPhone and watch apps start in the iOS 26.4 and watchOS 26.4
-simulators. Widgets, the Live Activity and a real device have not been tried yet.
+simulators. The iPhone app (without the watch app) was installed on a real iPhone with iloader. Widgets and the
+Live Activity have not been tried yet.
 
 ## Sign in
 
 MHS Today signs in with Google only, and Google doesn't allow sign-in inside an app. Like the Android app's
 paste option: sign in at mhstoday.com in a Private window on a computer, copy the `__Host-mhs_sid` cookie, close the
-window without signing out, and paste it in Settings › Sign in. The watch is signed in by the phone (WatchConnectivity).
+window without signing out, and paste it in Sign in (Account). The watch is signed in by the phone (WatchConnectivity).
 A one-tap "Sign in with Google" would need the site to publish an `apple-app-site-association` file for the app (a
 site change), so it isn't there.
+
+## Light and dark
+
+Today and My classes follow the phone's light or dark mode, with the site's colors (the same values as the Android
+app's `SiteUi.kt`). Simple mode, Options, Account and the widgets use Simple mode's own background (Black, Dark blue
+or Light) and color, chosen in Options (the same values as `Theme.kt`). The Live Activity is always white on dark.
+
+Debug builds can start on any page for simulator screenshots: `xcrun simctl launch <id> app.mhstoday.ios -screen
+simple` (today, classes, simple, options, account), `-more YES` (the More sheet), `-demo YES` (a sample student's
+classes, nothing saved).
 
 ## Not in the iPhone app (yet)
 
 The Android app also has the site's Assignments, Events, Calendar, Lunch, Friends, Groups, Links, Feedback, Profile
-and Admin pages built in. The iPhone app has Now, Today and Classes; those pages are still on mhstoday.com.
+and Admin pages built in, and Today's cards that need them (due soon, lunch menu, events, friends). On iPhone the
+More sheet opens those pages on mhstoday.com, and classes are edited there too.

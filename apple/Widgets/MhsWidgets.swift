@@ -112,7 +112,7 @@ struct SimpleWidgetView: View {
 struct ClassTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ClassTimerAttributes.self) { context in
-            LockScreenTimer(state: context.state)
+            LockScreenTimer(state: context.state).environment(\.colorScheme, .dark) // white text on the dark tint, in light mode too
                 .activityBackgroundTint(.black.opacity(0.85)).activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let s = context.state

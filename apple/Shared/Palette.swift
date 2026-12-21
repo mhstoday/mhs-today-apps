@@ -9,18 +9,20 @@ extension Color {
     static func block(_ key: String?) -> Color? { key.flatMap { Bell.blockColors[$0] }.map { Color(hex: $0) } }
 }
 
+/// The same values as the Android app's Theme.kt (the site's style.css: sm-theme-*, sm-accent-*).
 enum Palette {
     static func background(_ theme: String) -> Color {
-        switch theme { case "light": return Color(hex: 0xF4F6FB); case "dark": return Color(hex: 0x0E1B33); default: return .black }
+        switch theme { case "light": return Color(hex: 0xF4F6FB); case "dark": return Color(hex: 0x0B1636); default: return .black }
     }
-    static func foreground(_ theme: String) -> Color { theme == "light" ? Color(hex: 0x14213D) : .white }
+    static func foreground(_ theme: String) -> Color { theme == "light" ? Color(hex: 0x0B1636) : .white }
     static func accent(_ name: String, theme: String = "black") -> Color {
+        let light = theme == "light"
         switch name {
-        case "blue": return Color(hex: theme == "light" ? 0x1D4ED8 : 0x6EA8FF)
-        case "green": return Color(hex: theme == "light" ? 0x15803D : 0x5EDC8A)
-        case "pink": return Color(hex: theme == "light" ? 0xBE185D : 0xFF7AB8)
+        case "blue": return Color(hex: light ? 0x1D4FC4 : 0x7CB7FF)
+        case "green": return Color(hex: light ? 0x0F7A45 : 0x6EE7A0)
+        case "pink": return Color(hex: light ? 0xB8175A : 0xFF8FC7)
         case "plain": return foreground(theme)
-        default: return Color(hex: theme == "light" ? 0xB45309 : 0xFFD24D) // gold
+        default: return Color(hex: light ? 0x8A5D00 : 0xFFD84D) // gold
         }
     }
 }
