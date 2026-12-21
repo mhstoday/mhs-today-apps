@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.1](https://github.com/mhstoday/mhs-today-apps/compare/v2.6.0...v2.6.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **apple:** polish the iPhone pages, add dark app icons and fix widgets on sideloaded builds ([177d583](https://github.com/mhstoday/mhs-today-apps/commit/177d5835ffa455881e205818abc965c6a7e6da6f))
+* **apple:** polish the iPhone pages, add dark app icons and fix widgets on sideloaded builds ([34773e9](https://github.com/mhstoday/mhs-today-apps/commit/34773e9afbbc832147933938ef0e27a29cacee12))
+
 ## [2.6.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.5.3...v2.6.0) (2026-12-21)
 
 
