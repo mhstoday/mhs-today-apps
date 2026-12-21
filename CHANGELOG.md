@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.2](https://github.com/mhstoday/mhs-today-apps/compare/v2.6.1...v2.6.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* widgets, tiles and glances get the calendar themselves instead of saying "open the app" ([3a0a18b](https://github.com/mhstoday/mhs-today-apps/commit/3a0a18b9632b10c56b4718e5961bb042ed685892))
+* widgets, tiles and glances get the calendar themselves instead of saying open the app ([2c4c198](https://github.com/mhstoday/mhs-today-apps/commit/2c4c198f99d339d99f9564a63f60db47d018bd29))
+
 ## [2.6.1](https://github.com/mhstoday/mhs-today-apps/compare/v2.6.0...v2.6.1) (2026-12-21)
 
 
