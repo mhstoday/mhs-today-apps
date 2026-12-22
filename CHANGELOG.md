@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.9.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.8.0...v2.9.0) (2026-12-22)
+
+
+### Features
+
+* keep every page inside the app and notify about announcements ([cc55afa](https://github.com/mhstoday/mhs-today-apps/commit/cc55afa5ae2427a43c6202a24ad964a6209ddf31))
+* keep every page inside the app and notify about announcements ([c65dad6](https://github.com/mhstoday/mhs-today-apps/commit/c65dad69096903d60c761ce284a5791a0ba3ff1a))
+
 ## [2.8.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.7.2...v2.8.0) (2026-12-22)
 
 
