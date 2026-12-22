@@ -36,6 +36,17 @@ public struct SimpleState: Sendable {
     public var className: String?
 }
 
+/// The next school day and its blocks: what a widget shows once today has no more school.
+public struct Upcoming: Sendable {
+    public let day: DayInfo
+    public let rows: [ScheduleRow]
+    public let scheduleName: String
+    public let when: String        // "Tomorrow", "Monday", "Monday, Jan 4"
+    public let daysAway: Int
+    /// The first block that isn't a lunch row: "Chemistry", with its start in `rows.first`.
+    public var first: ScheduleRow? { rows.first { $0.lunch == nil } }
+}
+
 public struct SimpleMode {
     public let calendar: SchoolCalendar
     public let classes: [String: SchoolClass]
@@ -133,6 +144,30 @@ public struct SimpleMode {
         else if back.epochDay - day.date.epochDay < 7 { whenText = name }
         else { whenText = "\(name), \(CalDate.monthShort[back.ymd.month - 1]) \(back.ymd.day)" }
         return "Back \(whenText)" + (info.dayLetter.map { " · Day \($0)" } ?? "")
+    }
+
+    /// The school day after `date` with its blocks (none marked now or done), nil when the calendar has none.
+    public func upcoming(after date: CalDate) -> Upcoming? {
+        guard let back = calendar.nextSchoolDay(date) else { return nil }
+        let info = calendar.dayInfo(back)
+        let away = back.epochDay - date.epochDay
+        let when: String
+        if away == 1 { when = "Tomorrow" }
+        else if away < 7 { when = back.weekdayName }
+        else { when = "\(back.weekdayName), \(CalDate.monthShort[back.ymd.month - 1]) \(back.ymd.day)" }
+        return Upcoming(day: info, rows: schedule(info, SchoolNow(date: back, minutes: -1), nil),
+                        scheduleName: bell.scheduleName(info.scheduleType), when: when, daysAway: away)
+    }
+
+    /// The next `count` weekdays from `date` on (today included), school or not: the week-ahead widget's days.
+    public func weekdays(from date: CalDate, count: Int = 5) -> [(day: DayInfo, scheduleName: String)] {
+        var out: [(day: DayInfo, scheduleName: String)] = []
+        var d = date
+        while out.count < count {
+            if !d.isWeekend { let i = calendar.dayInfo(d); out.append((i, i.schoolDay ? bell.scheduleName(i.scheduleType) : "")) }
+            d = d.plusDays(1)
+        }
+        return out
     }
 
     /// The day's blocks with the current one marked; lunch gets its own row after the hour it's in.

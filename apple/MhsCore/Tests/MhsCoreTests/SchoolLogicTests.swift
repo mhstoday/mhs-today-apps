@@ -83,4 +83,26 @@ final class SchoolLogicTests: XCTestCase {
         // each entry ends where the next one starts
         for i in 0..<(tl.entries.count - 1) { XCTAssertEqual(tl.entries[i].end, tl.entries[i + 1].start) }
     }
+
+    func testUpcomingIsTheNextSchoolDayWithItsBlocks() throws {
+        let url = Bundle.module.url(forResource: "fixture", withExtension: "json")!
+        let fixture = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+        let calendar = SchoolCalendar.from(tz: "America/Chicago", calendar: fixture["calendar"] as! [String: Any])
+        let mode = SimpleMode(calendar: calendar, classes: [:])
+        // a Saturday: back Monday, two days away, nothing marked now or done
+        let up = try XCTUnwrap(mode.upcoming(after: CalDate("2026-12-19")!))
+        XCTAssertEqual(up.day.date, CalDate("2026-12-21")!)
+        XCTAssertEqual(up.when, "Monday")
+        XCTAssertEqual(up.daysAway, 2)
+        XCTAssertFalse(up.rows.isEmpty)
+        XCTAssertFalse(up.rows.contains { $0.now || $0.done })
+        XCTAssertNil(up.first?.lunch)
+        XCTAssertEqual(mode.upcoming(after: CalDate("2026-12-20")!)?.when, "Tomorrow")
+        // five weekdays, never a weekend, starting today when today is a weekday
+        let week = mode.weekdays(from: CalDate("2026-12-19")!)
+        XCTAssertEqual(week.count, 5)
+        XCTAssertEqual(week.first?.day.date, CalDate("2026-12-21")!)
+        XCTAssertFalse(week.contains { $0.day.date.isWeekend })
+        XCTAssertEqual(mode.weekdays(from: CalDate("2026-12-17")!).first?.day.date, CalDate("2026-12-17")!)
+    }
 }

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHS Today</string>
-    <string name="widget_description">A live clock, the block you\'re in, a countdown and what\'s next</string>
+    <string name="widget_schedule_label">MHS Today · Schedule</string>
+    <string name="widget_schedule_description">Every block of the day with its times and the one you\'re in. After school: the next school day</string>
+    <string name="widget_week_label">MHS Today · Week ahead</string>
+    <string name="widget_week_description">The day letter of each weekday, days off and unusual schedules</string>
+    <string name="widget_description">A live clock, the block you\'re in, a countdown and what\'s next. After school: when school is back</string>
 </resources>

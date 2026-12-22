@@ -11,7 +11,7 @@ struct RootView: View {
     @State private var stack = [RootView.firstScreen]
     @State private var more = RootView.launchFlag("more")
 
-    enum Screen: String { case today, classes, simple, options, account }
+    enum Screen: String { case today, classes, simple, options, account, widgets }
     private static let tabs: Set<Screen> = [.today, .classes, .simple]
 
     // Debug builds can start on any page (`-screen simple`, `-more YES`), for screenshots in the simulator.
@@ -43,6 +43,9 @@ struct RootView: View {
             case .simple: SimpleView(onHome: { stack = [.today] }, onOptions: { go(.options) }, onAccount: { go(.account) })
             case .options: OptionsView(onBack: back)
             case .account: AccountView(onBack: back)
+            #if DEBUG
+            case .widgets: WidgetGallery()
+            #endif
             default:
                 SiteFrame(tab: screen, go: go, openMore: { more = true }) {
                     if screen == .classes { ClassesView(go: go) } else { TodayView(go: go) }
