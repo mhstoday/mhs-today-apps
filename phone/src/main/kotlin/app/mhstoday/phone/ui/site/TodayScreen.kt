@@ -440,7 +440,10 @@ private fun PlanLine(key: String, m: TodayModel) {
         plan.text?.let { Small(it) }
         plan.agenda.forEachIndexed { i, a -> Small("${i + 1}. $a") }
         plan.homework?.let { Small("Homework: $it") }
-        for (l in plan.links) Small("${l.label ?: l.url} ↗", color = site.link)
+        if (plan.links.isNotEmpty()) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            for (l in plan.links) Small(l.label ?: l.url, color = site.link, modifier = Modifier.clickable { app.mhstoday.phone.ui.web.WebPageActivity.open(context, l.url) })
+        }
     }
 }
 

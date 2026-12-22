@@ -2,10 +2,9 @@ import SwiftUI
 import MhsCore
 
 /// My classes, as cards: each color block with its class, teacher, room, lunch and where it meets (A1, C1, ...).
-/// Classes are entered on mhstoday.com (or in the Android app); this page shows them.
+/// Edit my classes opens the form (EditClassesView), built into the app.
 struct ClassesView: View {
     @Environment(\.site) private var c
-    @Environment(\.openURL) private var openURL
     @EnvironmentObject var model: AppModel
     let go: (RootView.Screen) -> Void
 
@@ -21,7 +20,7 @@ struct ClassesView: View {
                 }
             } else {
                 SiteCard(title: "Classes") {
-                    if classes.isEmpty { Muted("No classes yet. Add them on mhstoday.com (My classes, or Fill in from Infinite Campus). They show up here.") }
+                    if classes.isEmpty { Muted("No classes yet. Press Edit my classes to add them (or Fill in from Infinite Campus there).") }
                     ForEach(Classes.blocks, id: \.key) { b in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 8) {
@@ -43,7 +42,7 @@ struct ClassesView: View {
                         Muted([a.name == "Advisory" ? nil : a.name, a.teacher.isEmpty ? nil : a.teacher, a.room.isEmpty ? nil : "Rm \(a.room)"].compactMap { $0 }.joined(separator: " · ").ifEmpty("Set"), size: 13)
                     } else { Muted("Not set", size: 13) }
                     FlowRow {
-                        SecondaryButton("Edit on mhstoday.com ↗") { if let u = URL(string: Api.base + "/schedule.html") { openURL(u) } }
+                        SecondaryButton("Edit my classes") { go(.editClasses) }
                         LinkButton(model.syncing ? "Updating…" : "Update now") { Task { await model.refreshAll() } }
                     }.padding(.top, 6)
                 }

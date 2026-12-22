@@ -11,8 +11,18 @@ struct RootView: View {
     @State private var stack = [RootView.firstScreen]
     @State private var more = RootView.launchFlag("more")
 
-    enum Screen: String { case today, classes, simple, options, account, widgets }
+    enum Screen: String {
+        case today, classes, simple, options, account, widgets
+        // the site's pages, built in (as in the Android app)
+        case assignments, events, calendar, lunch, friends, groups, links, profile, feedback, editClasses
+    }
+    /// pages from the More sheet: each starts afresh, like a tab
+    private static let morePages: Set<Screen> = [.assignments, .events, .calendar, .lunch, .friends, .groups, .links, .profile, .feedback]
     private static let tabs: Set<Screen> = [.today, .classes, .simple]
+    /// site pages that work signed out too
+    static let publicPages: Set<Screen> = [.events, .calendar, .lunch, .links]
+    /// the pages drawn in the site's frame (blue bar on top, tabs below)
+    static let sitePages: Set<Screen> = [.today, .classes, .editClasses, .assignments, .events, .calendar, .lunch, .friends, .groups, .links, .profile, .feedback]
 
     // Debug builds can start on any page (`-screen simple`, `-more YES`), for screenshots in the simulator.
     private static var firstScreen: Screen {
@@ -31,7 +41,7 @@ struct RootView: View {
 
     private func go(_ to: Screen) {
         if to == stack.last { return }
-        stack = RootView.tabs.contains(to) ? [to] : stack + [to]
+        stack = RootView.tabs.contains(to) || RootView.morePages.contains(to) ? [to] : stack + [to]
     }
     private func back() { stack = stack.count > 1 ? Array(stack.dropLast()) : [.today] }
 
@@ -48,18 +58,38 @@ struct RootView: View {
             #endif
             default:
                 SiteFrame(tab: screen, go: go, openMore: { more = true }) {
-                    if screen == .classes { ClassesView(go: go) } else { TodayView(go: go) }
+                    switch screen {
+                    case .classes: ClassesView(go: go)
+                    case .editClasses: EditClassesView(go: go, back: back)
+                    case .assignments: AssignmentsView(go: go)
+                    case .events: EventsView(go: go)
+                    case .calendar: CalendarView(go: go)
+                    case .lunch: LunchView(go: go)
+                    case .friends: FriendsView(go: go)
+                    case .groups: GroupsView(go: go)
+                    case .links: LinksView(go: go)
+                    case .profile: ProfileView(go: go)
+                    case .feedback: FeedbackView(go: go)
+                    default: TodayView(go: go)
+                    }
                 }
+                .id(screen) // each page starts with fresh state
                 .environment(\.site, system.dark ? .dark : .light)
             }
         }
         // the site pages: white status bar text over the blue bar, in light mode too; Simple mode: its own theme
-        .preferredColorScheme(screen == .today || screen == .classes ? .dark : (o.theme == "light" ? .light : .dark))
+        .preferredColorScheme(RootView.sitePages.contains(screen) ? .dark : (o.theme == "light" ? .light : .dark))
         .sheet(isPresented: $more) {
             MoreSheet(go: { more = false; go($0) }).environment(\.site, system.dark ? .dark : .light)
         }
+        // other websites (school links, group links, the lunch menu's source) open inside the app, never in Safari
+        // a link to a page of mhstoday.com opens the app's own page instead
+        .onChange(of: model.webPage) { _, p in if let p, let s = p.builtIn { model.webPage = nil; go(s) } }
+        .fullScreenCover(item: Binding(get: { model.webPage?.builtIn == nil ? model.webPage : nil }, set: { model.webPage = $0 })) { p in
+            WebPageView(page: p, token: model.token).environment(\.site, system.dark ? .dark : .light)
+        }
         // signed out (here or because the session ended): pages for signed-in people go back to Today
-        .onChange(of: model.snap.signedIn) { _, signedIn in if !signedIn && screen == .classes { stack = [.today] } }
+        .onChange(of: model.snap.signedIn) { _, signedIn in if !signedIn && screen != .today && RootView.sitePages.contains(screen) && !RootView.publicPages.contains(screen) { stack = [.today] } }
     }
 }
 
@@ -95,7 +125,7 @@ struct SiteFrame<Content: View>: View {
             HStack(spacing: 0) {
                 ForEach(tabs, id: \.key) { t in
                     Button { if t.key == "more" { openMore() } else if let s = RootView.Screen(rawValue: t.key) { go(s) } } label: {
-                        let on = t.key == tab.rawValue
+                        let on = t.key == (RootView.sitePages.contains(tab) && ![.today, .classes, .editClasses].contains(tab) ? "more" : tab == .editClasses ? "classes" : tab.rawValue)
                         VStack(spacing: 4) {
                             Image("icon-\(t.key)").resizable().frame(width: 22, height: 22)
                                 .padding(.horizontal, 20).padding(.vertical, 4)
@@ -124,7 +154,6 @@ struct SiteFrame<Content: View>: View {
 /// More: the rest of the app, in a sheet that slides up.
 struct MoreSheet: View {
     @Environment(\.site) private var c
-    @Environment(\.openURL) private var openURL
     @EnvironmentObject private var model: AppModel
     let go: (RootView.Screen) -> Void
 
@@ -137,10 +166,7 @@ struct MoreSheet: View {
                 row(model.snap.signedIn ? "Account" : "Sign in",
                     model.snap.signedIn ? "Signed in as \(model.snap.userName ?? "you") · update now, sign out" : "See your own classes") { go(.account) }
                 Rectangle().fill(c.border).frame(height: 1).padding(.vertical, 8)
-                // these pages are in the Android app; on iPhone they open on the site for now
-                ForEach(MoreSheet.sitePages, id: \.path) { p in
-                    row(p.title + " ↗", p.sub) { if let u = URL(string: Api.base + p.path) { openURL(u) } }
-                }
+                ForEach(MoreSheet.pages(model.snap.signedIn), id: \.screen) { p in row(p.title, p.sub) { go(p.screen) } }
                 Muted("MHS Today \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · an independent student project · not endorsed by MHS", size: 12)
                     .padding(.top, 10)
             }
@@ -150,15 +176,21 @@ struct MoreSheet: View {
         .presentationDetents([.fraction(0.8), .large]).presentationDragIndicator(.visible).presentationBackground(c.card)
     }
 
-    private static let sitePages: [(title: String, sub: String, path: String)] = [
-        ("Assignments", "Classwork, tests and your own to-dos", "/classwork.html"),
-        ("Events", "What's coming up at school", "/events.html"),
-        ("Calendar", "The school year, day letters and days off", "/calendar.html"),
-        ("Lunch", "Today's menu and who shares your lunch", "/lunch.html"),
-        ("Friends", "Where your friends are, requests, your friend code", "/friends.html"),
-        ("Groups", "Clubs, sports and student groups: boards, polls, events", "/groups.html"),
-        ("Links", "Tools and important school links", "/links.html"),
-    ]
+    /// the site's pages, built into the app (signed out: the ones that work without an account)
+    static func pages(_ signedIn: Bool) -> [(title: String, sub: String, screen: RootView.Screen)] {
+        let all: [(String, String, RootView.Screen)] = [
+            ("Assignments", "Classwork, tests and your own to-dos", .assignments),
+            ("Events", "What's coming up at school", .events),
+            ("Calendar", "The school year, day letters and days off", .calendar),
+            ("Lunch", "Today's menu and who shares your lunch", .lunch),
+            ("Friends", "Where your friends are, requests, your friend code", .friends),
+            ("Groups", "Clubs, sports and student groups: boards, polls, events", .groups),
+            ("Links", "Tools and important school links", .links),
+            ("Profile", "Your profile, privacy, notifications and calendar links", .profile),
+            ("Feedback", "Report a bug, share an idea, see the answers", .feedback),
+        ]
+        return all.filter { signedIn || RootView.publicPages.contains($0.2) }.map { (title: $0.0, sub: $0.1, screen: $0.2) }
+    }
 
     private func row(_ title: String, _ sub: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
