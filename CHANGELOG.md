@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.10.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.9.0...v2.10.0) (2026-12-22)
+
+
+### Features
+
+* put assignments, events and calendar in the iphone bottom bar ([57b0730](https://github.com/mhstoday/mhs-today-apps/commit/57b0730b06d6666ab2e429c3e6f76e7e1e0e08ad))
+* put assignments, events and calendar in the iphone bottom bar ([10de410](https://github.com/mhstoday/mhs-today-apps/commit/10de4104dae4dfb59aea124243def4b6bd4ef29c))
+
 ## [2.9.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.8.0...v2.9.0) (2026-12-22)
 
 
