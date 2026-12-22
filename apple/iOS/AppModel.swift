@@ -8,11 +8,27 @@ final class AppModel: ObservableObject {
     @Published private(set) var snap = Snapshot()
     @Published private(set) var syncing = false
     @Published var signInMessage: String?
+    /// A web page open inside the app (see WebPageView): nothing in the app opens Safari.
+    @Published var webPage: WebPage?
     private let repo = MhsEnv.repo
     let timer = ClassTimerController()
     private let google = GoogleSignIn()
 
-    init() { snap = AppModel.preview(repo.load()) }
+    init() {
+        snap = AppModel.preview(repo.load())
+        // a page was told the session ended (401): signed out, as a sync would find
+        NotificationCenter.default.addObserver(forName: .mhsSessionEnded, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, !Demo.on else { return }
+                self.repo.forget(ended: true)
+                Site.forget()
+                self.reload()
+            }
+        }
+    }
+
+    /// The session, for showing mhstoday.com pages signed in inside the app.
+    var token: String? { repo.token }
 
     /// Debug builds only, for simulator screenshots. `-demo YES` shows a sample student's classes (as the Android
     /// preview build does), to see the signed-in pages without an account. Nothing is saved.
@@ -54,6 +70,10 @@ final class AppModel: ObservableObject {
     func start() async {
         WatchLink.shared.activate()
         await refreshAll()
+        // announcements come as notifications
+        await Announcements.askPermission()
+        await Announcements.check()
+        await Announcements.scheduleCheck()
     }
 
     /// Fresh calendar and classes (the saved copy shows meanwhile, or offline), then everything that shows them.
@@ -67,6 +87,8 @@ final class AppModel: ObservableObject {
     func backgroundRefresh() async {
         await repo.sync()
         reload()
+        await Announcements.check()
+        await Announcements.scheduleCheck()
     }
 
     private func reload() {
@@ -103,6 +125,7 @@ final class AppModel: ObservableObject {
 
     func signOut() async {
         await repo.signOut()
+        Site.forget() // the pages' saved copies were this account's
         reload()
     }
 }

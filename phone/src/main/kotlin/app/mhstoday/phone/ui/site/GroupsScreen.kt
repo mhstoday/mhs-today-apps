@@ -1,7 +1,5 @@
 package app.mhstoday.phone.ui.site
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -330,7 +328,7 @@ private fun GroupHead(me: User, g: GroupDetail, actions: Actions, reload: () -> 
         if (c.description.isNotEmpty()) Small(c.description)
         if (c.advisor.isNotEmpty()) Small("Advisor: ${c.advisor}")
         for (l in g.links) LinkButton(l.title) {
-            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(l.url))) } catch (_: Exception) { actions.toast("No app can open that link") }
+            if (!app.mhstoday.phone.ui.web.WebPageActivity.open(context, l.url)) actions.toast("That link can't be opened")
         }
         ButtonRow {
             if (c.member) SecondaryButton("Leave group", !actions.busy) { leave = true }

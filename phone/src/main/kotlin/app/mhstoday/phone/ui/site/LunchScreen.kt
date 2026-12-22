@@ -1,7 +1,5 @@
 package app.mhstoday.phone.ui.site
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -106,8 +104,8 @@ fun LunchScreen(snap: Snapshot, go: (String) -> Unit) {
                     for (it in s.items) Text((if (it.kind == "note") "" else "• ") + it.name, fontSize = 14.sp, color = if (it.kind == "note") site.muted else site.text)
                 }
                 l.source?.let { src ->
-                    LinkButton("From the high school lunch menu (Health-e Pro) ↗") {
-                        try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(src))) } catch (_: Exception) {}
+                    LinkButton("From the high school lunch menu (Health-e Pro)") {
+                        app.mhstoday.phone.ui.web.WebPageActivity.open(context, src)
                     }
                     Muted("Prices and items can change.", size = 12.sp)
                 }

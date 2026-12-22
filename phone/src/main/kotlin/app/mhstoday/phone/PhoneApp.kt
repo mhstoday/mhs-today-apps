@@ -24,6 +24,7 @@ class PhoneApp : Application() {
             wasSignedIn = signedIn
         }
         SyncWorker.schedule(this)
+        app.mhstoday.phone.notify.Announcements.schedule(this) // a notification for each new announcement
         ClassTimer.update(this) // the optional class timer, if it is on
     }
 }

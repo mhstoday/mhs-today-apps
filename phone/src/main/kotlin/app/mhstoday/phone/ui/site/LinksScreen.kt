@@ -1,6 +1,5 @@
 package app.mhstoday.phone.ui.site
 
-import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,7 +74,7 @@ private fun LinkTile(l: LinkItem, actions: Actions) {
         Modifier.fillMaxWidth().padding(vertical = 3.dp)
             .border(1.dp, c.border, RoundedCornerShape(10.dp))
             .clickable(enabled = l.url.isNotEmpty()) {
-                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(l.url))) } catch (_: Exception) { actions.toast("No app can open that link") }
+                if (!app.mhstoday.phone.ui.web.WebPageActivity.open(context, l.url)) actions.toast("That link can't be opened")
             }
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {

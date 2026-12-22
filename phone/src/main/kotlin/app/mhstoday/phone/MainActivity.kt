@@ -95,6 +95,19 @@ class MainActivity : ComponentActivity() {
                 if (!granted) repo.setOptions(repo.state.value.options.copy(liveTimer = false))
                 else app.mhstoday.common.ClassTimer.update(this@MainActivity)
             }
+            // announcements come as notifications: ask once for the permission (Android 13+), and look for new ones now
+            val askOnce = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+            ) { }
+            LaunchedEffect(Unit) {
+                app.mhstoday.phone.notify.Announcements.now(this@MainActivity)
+                val prefs = getSharedPreferences("announcements", MODE_PRIVATE)
+                if (android.os.Build.VERSION.SDK_INT >= 33 && !Demo.on && !prefs.getBoolean("asked", false) &&
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    prefs.edit().putBoolean("asked", true).apply()
+                    askOnce.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
             LaunchedEffect(snap.options.liveTimer) {
                 if (snap.options.liveTimer && app.mhstoday.common.ClassTimer.needsPermission(this@MainActivity))
                     askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)

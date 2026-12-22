@@ -66,6 +66,12 @@
             </intent-filter>
         </activity>
 
+        <!-- web pages inside the app (links, the lunch menu's source, pages of mhstoday.com): nothing opens the browser -->
+        <activity
+            android:name=".ui.web.WebPageActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false" />
+
         <activity
             android:name=".widget.WidgetConfigActivity"
             android:excludeFromRecents="true"

@@ -43,6 +43,22 @@ node tools/make-fixture.js <mhs-today checkout> <saved /api/calendar> shared/src
 gzip -9 shared/src/test/resources/fixture.json
 ```
 
+## Everything stays in the app
+
+Every page of mhstoday.com is built into the apps; nothing sends you to the browser. Links to other websites
+(school links, group links, the lunch menu's source) open in an in-app page with a close button
+(Android `ui/web/WebPageActivity.kt`, iPhone `iOS/Views/WebPageView.swift`). Only mail, phone and calendar
+links go to the app made for them, and "Sign in with Google" uses the system sign-in sheet (Google refuses
+sign-in inside an app's own web view).
+
+## Announcement notifications
+
+When an admin posts an announcement (Admin → Announcements), the phone apps show a notification. They read
+`GET /api/notices` (public) about every 15 minutes on Android (WorkManager) and whenever iOS wakes the iPhone app
+(asked for every 30 minutes), plus each time the app opens. The first check after installing stays quiet. Watches
+get them too: a paired Wear OS watch, Apple Watch or Garmin watch shows the phone's notifications. Debug Android
+builds can show a test one: `adb shell am broadcast -n app.mhstoday.phone/.notify.TestAnnouncement --es text Hi`.
+
 ## Build
 
 Needs JDK 21 and the Android SDK (platform 37.2).

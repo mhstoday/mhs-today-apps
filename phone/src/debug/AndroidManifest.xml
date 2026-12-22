@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: try the announcement notification without posting one on the site:
+     adb shell am broadcast -n app.mhstoday.phone/.notify.TestAnnouncement -\-es text "Hello" -\-ez urgent false
+     (DUMP: only the shell may send it) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".notify.TestAnnouncement"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

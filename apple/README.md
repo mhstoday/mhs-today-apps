@@ -62,8 +62,12 @@ Debug builds can start on any page for simulator screenshots: `xcrun simctl laun
 simple` (today, classes, simple, options, account), `-more YES` (the More sheet), `-demo YES` (a sample student's
 classes, nothing saved).
 
-## Not in the iPhone app (yet)
+## The site's pages, built in
 
-The Android app also has the site's Assignments, Events, Calendar, Lunch, Friends, Groups, Links, Feedback, Profile
-and Admin pages built in, and Today's cards that need them (due soon, lunch menu, events, friends). On iPhone the
-More sheet opens those pages on mhstoday.com, and classes are edited there too.
+Like the Android app, the iPhone app has the site's Assignments, Events, Calendar, Lunch, Friends, Groups, Links,
+Profile and Feedback pages and class editing built in (iOS/Site/, ported from phone/…/ui/site/), reading the same
+/api endpoints with your session; each answer is saved for offline. Nothing opens Safari: other websites open in
+an in-app page (iOS/Views/WebPageView.swift). The Admin page is still Android/admin.mhstoday.com only.
+Debug screenshots of the signed-in pages: `-screen assignments -demo YES -demofile <path to the Android preview's
+phone/src/preview/assets/demo.json>`. Announcements become notifications (iOS/Announcements.swift; debug:
+`-testAnnouncement "text"`).
