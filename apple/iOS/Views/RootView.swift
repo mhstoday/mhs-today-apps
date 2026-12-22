@@ -17,8 +17,8 @@ struct RootView: View {
         case assignments, events, calendar, lunch, friends, groups, links, profile, feedback, editClasses
     }
     /// pages from the More sheet: each starts afresh, like a tab
-    private static let morePages: Set<Screen> = [.assignments, .events, .calendar, .lunch, .friends, .groups, .links, .profile, .feedback]
-    private static let tabs: Set<Screen> = [.today, .classes, .simple]
+    private static let morePages: Set<Screen> = [.classes, .lunch, .friends, .groups, .links, .profile, .feedback]
+    private static let tabs: Set<Screen> = [.today, .assignments, .events, .calendar]
     /// site pages that work signed out too
     static let publicPages: Set<Screen> = [.events, .calendar, .lunch, .links]
     /// the pages drawn in the site's frame (blue bar on top, tabs below)
@@ -125,7 +125,7 @@ struct SiteFrame<Content: View>: View {
             HStack(spacing: 0) {
                 ForEach(tabs, id: \.key) { t in
                     Button { if t.key == "more" { openMore() } else if let s = RootView.Screen(rawValue: t.key) { go(s) } } label: {
-                        let on = t.key == (RootView.sitePages.contains(tab) && ![.today, .classes, .editClasses].contains(tab) ? "more" : tab == .editClasses ? "classes" : tab.rawValue)
+                        let on = t.key == ([.today, .assignments, .events, .calendar].contains(tab) ? tab.rawValue : "more")
                         VStack(spacing: 4) {
                             Image("icon-\(t.key)").resizable().frame(width: 22, height: 22)
                                 .padding(.horizontal, 20).padding(.vertical, 4)
@@ -146,7 +146,7 @@ struct SiteFrame<Content: View>: View {
     /// The tabs at the bottom. Signed out, only Today, Simple mode and Sign in (as on Android).
     private var tabs: [(key: String, label: String)] {
         model.snap.signedIn
-            ? [("today", "Today"), ("classes", "Classes"), ("simple", "Simple"), ("more", "More")]
+            ? [("today", "Today"), ("assignments", "Assignments"), ("events", "Events"), ("calendar", "Calendar"), ("more", "More")]
             : [("today", "Today"), ("simple", "Simple"), ("account", "Sign in")]
     }
 }
@@ -160,13 +160,13 @@ struct MoreSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                row("My classes", "Your classes by color block, and your lunch") { go(.classes) }
+                // the site's pages (Assignments, Events and Calendar are tabs at the bottom), as on Android
+                ForEach(MoreSheet.pages(model.snap.signedIn), id: \.screen) { p in row(p.title, p.sub) { go(p.screen) } }
+                Rectangle().fill(c.border).frame(height: 1).padding(.vertical, 8)
                 row("Simple mode", "A big clock and the time left, offline too") { go(.simple) }
                 row("Simple mode options", "What Simple mode shows, its colors, the class timer") { go(.options) }
                 row(model.snap.signedIn ? "Account" : "Sign in",
                     model.snap.signedIn ? "Signed in as \(model.snap.userName ?? "you") · update now, sign out" : "See your own classes") { go(.account) }
-                Rectangle().fill(c.border).frame(height: 1).padding(.vertical, 8)
-                ForEach(MoreSheet.pages(model.snap.signedIn), id: \.screen) { p in row(p.title, p.sub) { go(p.screen) } }
                 Muted("MHS Today \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · an independent student project · not endorsed by MHS", size: 12)
                     .padding(.top, 10)
             }
@@ -179,14 +179,12 @@ struct MoreSheet: View {
     /// the site's pages, built into the app (signed out: the ones that work without an account)
     static func pages(_ signedIn: Bool) -> [(title: String, sub: String, screen: RootView.Screen)] {
         let all: [(String, String, RootView.Screen)] = [
-            ("Assignments", "Classwork, tests and your own to-dos", .assignments),
-            ("Events", "What's coming up at school", .events),
-            ("Calendar", "The school year, day letters and days off", .calendar),
-            ("Lunch", "Today's menu and who shares your lunch", .lunch),
             ("Friends", "Where your friends are, requests, your friend code", .friends),
             ("Groups", "Clubs, sports and student groups: boards, polls, events", .groups),
+            ("Lunch", "Today's menu and who shares your lunch", .lunch),
             ("Links", "Tools and important school links", .links),
             ("Profile", "Your profile, privacy, notifications and calendar links", .profile),
+            ("My classes", "Your classes by color block, and your lunch", .classes),
             ("Feedback", "Report a bug, share an idea, see the answers", .feedback),
         ]
         return all.filter { signedIn || RootView.publicPages.contains($0.2) }.map { (title: $0.0, sub: $0.1, screen: $0.2) }
