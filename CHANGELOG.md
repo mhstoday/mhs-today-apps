@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.8.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.7.2...v2.8.0) (2026-12-22)
+
+
+### Features
+
+* add schedule and week-ahead widgets, and a useful school's-out view ([d671f43](https://github.com/mhstoday/mhs-today-apps/commit/d671f433a0cf37522137efb8ef04aa02af975dbb))
+* add schedule and week-ahead widgets, and a useful school's-out view ([7d229c4](https://github.com/mhstoday/mhs-today-apps/commit/7d229c4a72dfff3cf133736f7d8858c788f5cd32))
+
 ## [2.7.2](https://github.com/mhstoday/mhs-today-apps/compare/v2.7.1...v2.7.2) (2026-12-21)
 
 
