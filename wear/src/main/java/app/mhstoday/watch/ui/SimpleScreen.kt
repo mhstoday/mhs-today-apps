@@ -117,7 +117,12 @@ fun SimpleScreen(snap: Snapshot, onOptions: () -> Unit, onAccount: () -> Unit) {
                     }
                 }
             }
-            if ((o.next || !st.day.schoolDay) && st.next != null) {
+            // no more school today: when it's back and your first class then (as the phone widgets say it)
+            val back = mode.backLines(st)
+            if (back != null) {
+                item { Text(back.first, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = fg, textAlign = TextAlign.Center) }
+                back.second?.let { item { Text(it, fontSize = 13.sp, color = fg.copy(alpha = 0.85f), textAlign = TextAlign.Center) } }
+            } else if ((o.next || !st.day.schoolDay) && st.next != null) {
                 item { Text(st.next!!, fontSize = 13.sp, color = fg.copy(alpha = 0.85f), textAlign = TextAlign.Center) }
             }
 

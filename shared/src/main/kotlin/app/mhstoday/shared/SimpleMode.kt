@@ -130,6 +130,18 @@ class SimpleMode(
         return SimpleState(now, day, title, left, leftLabel, nextText, current, block, schedule(day, now, current), bell.scheduleName(day.scheduleType), short, nextShort)
     }
 
+    /**
+     * Once today has no more school (after the last bell, weekends, days off): when school is back and your first
+     * class then, as the phone widgets show it: ("Back tomorrow · Day C", "First: Chemistry · 7:45 AM"). Null while
+     * there's still school today (a countdown is running).
+     */
+    fun backLines(st: SimpleState): Pair<String, String?>? {
+        if (st.left != null) return null
+        val up = upcoming(st.now.date) ?: return null
+        val back = "Back ${if (up.daysAway == 1) "tomorrow" else up.whenText}" + (up.day.dayLetter?.let { " · Day $it" } ?: "")
+        return back to up.first?.let { "First: ${rowName(it)} · ${fmtTime(it.start)}" }
+    }
+
     // On a day off the watch says when school is back ("Back Monday · Day C").
     private fun nextSchoolDayText(day: DayInfo): String? {
         val back = calendar.nextSchoolDay(day.date) ?: return null
@@ -194,6 +206,13 @@ class SimpleMode(
     }
 
     companion object {
+        /** "Hour 3 – Chemistry" -> "Chemistry"; "Hour 3" stays; "B Lunch · if it's yours" -> "B Lunch". */
+        fun rowName(r: ScheduleRow): String {
+            val cut = r.name.indexOf(" – ")
+            if (cut >= 0) return r.name.substring(cut + 3).let { if (it == "out of school") r.name else it }
+            return r.name.removeSuffix(" · if it's yours")
+        }
+
         /** The school's clock: the time zone from /api/calendar, corrected by the server's clock. */
         fun schoolNow(tz: String, offsetMs: Long, nowMs: Long = System.currentTimeMillis()): SchoolNow {
             val zone = try { ZoneId.of(tz) } catch (_: Exception) { ZoneId.of("America/Chicago") }

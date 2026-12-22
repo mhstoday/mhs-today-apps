@@ -79,7 +79,11 @@ struct WatchNow: View {
                             .font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
                         Text(st.leftLabel).font(.caption2).foregroundStyle(.secondary)
                     } else if st.title != (st.className ?? st.short) { Text(st.title).font(.footnote).multilineTextAlignment(.center) } // (not "Weekend" twice)
-                    if o.next, let n = st.nextShort ?? st.next { Text(n).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2) }
+                    // no more school today: when it's back and your first class then (as the iPhone widgets say it)
+                    if let cal = model.snap.calendar, let back = SimpleMode(calendar: cal, classes: model.snap.classes, h24: o.h24).backLines(st) {
+                        Text(back.back).font(.footnote.bold()).multilineTextAlignment(.center).lineLimit(2)
+                        if let f = back.first { Text(f).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2) }
+                    } else if o.next, let n = st.nextShort ?? st.next { Text(n).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2) }
                 }
             } else { ProgressView() }
         }

@@ -115,8 +115,15 @@ class SimpleTileService : TileService() {
         if (st.left != null && until != null) {
             lines += if (live) countdown(st, until, o, mode) else text(untilText(st, mode), 14f, WHITE, bold = true)
         }
-        val next = st.nextShort
-        if (next != null && (o.next || !st.day.schoolDay)) lines += text(next, 11f, WHITE_DIM)
+        // no more school today: when it's back and your first class then
+        val back = mode.backLines(st)
+        if (back != null) {
+            lines += text(back.first, 12f, WHITE, bold = true)
+            back.second?.let { lines += text(it, 11f, WHITE_DIM) }
+        } else {
+            val next = st.nextShort
+            if (next != null && (o.next || !st.day.schoolDay)) lines += text(next, 11f, WHITE_DIM)
+        }
         lines += optionsButton(accent)
         return frame(o, lines)
     }
