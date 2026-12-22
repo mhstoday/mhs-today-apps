@@ -146,6 +146,25 @@ public struct SimpleMode {
         return "Back \(whenText)" + (info.dayLetter.map { " · Day \($0)" } ?? "")
     }
 
+    /// Once today has no more school (after the last bell, weekends, days off): when school is back and your first
+    /// class then, as the phone widgets show it: ("Back tomorrow · Day C", "First: Chemistry · 7:45 AM"). nil while
+    /// there's still school today (a countdown is running).
+    public func backLines(_ st: SimpleState) -> (back: String, first: String?)? {
+        if st.left != nil { return nil }
+        guard let up = upcoming(after: st.now.date) else { return nil }
+        let back = "Back \(up.daysAway == 1 ? "tomorrow" : up.when)" + (up.day.dayLetter.map { " · Day \($0)" } ?? "")
+        return (back, up.first.map { "First: \(SimpleMode.rowName($0)) · \(fmtTime($0.start))" })
+    }
+
+    /// "Hour 3 – Chemistry" -> "Chemistry"; "Hour 3" stays; "B Lunch · if it's yours" -> "B Lunch".
+    public static func rowName(_ r: ScheduleRow) -> String {
+        if let cut = r.name.range(of: " – ") {
+            let tail = String(r.name[cut.upperBound...])
+            return tail == "out of school" ? r.name : tail
+        }
+        return r.name.replacingOccurrences(of: " · if it's yours", with: "")
+    }
+
     /// The school day after `date` with its blocks (none marked now or done), nil when the calendar has none.
     public func upcoming(after date: CalDate) -> Upcoming? {
         guard let back = calendar.nextSchoolDay(date) else { return nil }

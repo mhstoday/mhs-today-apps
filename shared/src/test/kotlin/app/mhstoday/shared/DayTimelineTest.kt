@@ -59,6 +59,19 @@ class DayTimelineTest {
     }
 
     @Test
+    fun backLinesOnlyOnceTodayHasNoMoreSchool() {
+        // in class: still school today
+        val inClass = DayTimeline.build(calendar, classes, nowMs = at("2026-12-17", 10, 3)).entries.first()
+        assertEquals(null, SimpleMode(calendar, classes).backLines(inClass.state))
+        // after the last bell: back tomorrow (a Friday), with the first class then
+        val late = DayTimeline.build(calendar, classes, nowMs = at("2026-12-17", 16, 30))
+        val back = late.mode.backLines(late.entries.first().state)!!
+        assertTrue(back.first.startsWith("Back tomorrow"))
+        assertTrue(back.second!!.startsWith("First: "))
+        assertEquals("Chemistry", SimpleMode.rowName(ScheduleRow("7:45", "8:40", "Hour 1 – Chemistry", null, null, null, false, false)))
+    }
+
+    @Test
     fun shortTextsUseClassNamesNotFullTitles() {
         val day = DayTimeline.build(calendar, classes, nowMs = at("2026-12-17", 10, 3))
         val st = day.entries.first().state

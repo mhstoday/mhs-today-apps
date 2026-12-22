@@ -12,6 +12,7 @@ struct WatchEntry: TimelineEntry {
     let short: String, title: String, next: String?
     let until: Date?
     let relevant: Bool
+    var first: String? = nil // no more school today: "First: Chemistry · 7:45 AM" (next is then "Back tomorrow · Day C")
     var relevance: TimelineEntryRelevance? { relevant && until != nil ? TimelineEntryRelevance(score: 10, duration: until!.timeIntervalSince(date)) : nil }
 }
 
@@ -34,8 +35,9 @@ struct WatchProvider: TimelineProvider {
         let snap = MhsEnv.repo.load()
         guard let tl = snap.timeline() else { return [] }
         return tl.entries.prefix(60).map { e in
-            WatchEntry(date: e.start ?? .now, short: e.state.className ?? e.state.short, title: e.state.title, next: e.state.nextShort,
-                       until: e.until, relevant: snap.options.classTimer && e.state.current != nil)
+            let back = tl.mode.backLines(e.state)
+            return WatchEntry(date: e.start ?? .now, short: e.state.className ?? e.state.short, title: e.state.title, next: back?.back ?? e.state.nextShort,
+                              until: e.until, relevant: snap.options.classTimer && e.state.current != nil, first: back?.first)
         }
     }
 }
@@ -72,6 +74,7 @@ struct WatchClassView: View {
                 Text(entry.short).font(.headline).widgetAccentable().lineLimit(1)
                 if let r = range { Text(timerInterval: r, countsDown: true).font(.title3.monospacedDigit()) }
                 if let n = entry.next { Text(n).font(.caption2).lineLimit(1) }
+                if range == nil, let f = entry.first { Text(f).font(.caption2).lineLimit(1) }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
     }

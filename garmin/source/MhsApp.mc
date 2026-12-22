@@ -99,6 +99,14 @@ class MhsView extends WatchUi.View {
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(w / 2, h * 0.70, Graphics.FONT_XTINY, st[:label], Graphics.TEXT_JUSTIFY_CENTER);
         }
+        if (st[:left] == null && st[:first] != null) {
+            // no more school today: when it's back, and your first class then
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w / 2, h * 0.46, Graphics.FONT_TINY, st[:next], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w / 2, h * 0.62, Graphics.FONT_XTINY, st[:first], Graphics.TEXT_JUSTIFY_CENTER);
+            return;
+        }
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, h * 0.80, Graphics.FONT_XTINY, st[:next], Graphics.TEXT_JUSTIFY_CENTER);
     }

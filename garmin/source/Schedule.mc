@@ -171,14 +171,7 @@ module Schedule {
         var out = {:schoolDay => false, :letter => null, :title => "No school", :left => null, :label => "", :next => "", :inClass => false};
         if (!isSchoolDay(cal, nowEd)) {
             out[:title] = (weekday(nowEd) >= 6) ? "Weekend" : "No school";
-            // when school is back, like the other apps: "Back tomorrow · Day C"
-            for (var d = 1; d <= 21; d++) {
-                if (isSchoolDay(cal, nowEd + d)) {
-                    var l = letterFor(cal, nowEd + d);
-                    out[:next] = ((d == 1) ? "Back tomorrow" : "Back in " + d.format("%d") + " days") + ((l != null) ? " · Day " + l : "");
-                    break;
-                }
-            }
+            back(cal, classes, nowEd, h24, out);
             return out;
         }
         var letter = letterFor(cal, nowEd);
@@ -204,10 +197,26 @@ module Schedule {
             out[:label] = first ? "until school starts" : "until the bell";
         } else {
             out[:title] = "School's out";
+            back(cal, classes, nowEd, h24, out);
+            return out;
         }
         if (next != null) { out[:next] = "Next: " + name(next, letter, classes) + " " + formatTime(next[1], h24); }
         else if (cur != null) { out[:next] = "Last block of the day"; }
         return out;
+    }
+
+    // When school is back, like the other apps: :next = "Back tomorrow · Day C", :first = "First: Chemistry 7:45 AM".
+    function back(cal as Dictionary, classes as Dictionary?, nowEd as Number, h24 as Boolean, out as Dictionary) as Void {
+        for (var d = 1; d <= 21; d++) {
+            var ed = nowEd + d;
+            if (isSchoolDay(cal, ed)) {
+                var l = letterFor(cal, ed);
+                out[:next] = ((d == 1) ? "Back tomorrow" : "Back in " + d.format("%d") + " days") + ((l != null) ? " · Day " + l : "");
+                var ps = periods(cal, scheduleType(cal, ed));
+                if (ps.size() > 0) { out[:first] = "First: " + name(ps[0], l, classes) + " " + formatTime(ps[0][1], h24); }
+                return;
+            }
+        }
     }
 
     // your class's name for a period ("Chemistry"), else its label ("Hour 3")
