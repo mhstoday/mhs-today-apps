@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.11.1](https://github.com/mhstoday/mhs-today-apps/compare/v2.11.0...v2.11.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **android:** sign releases with a key kept in the repository secrets ([358a98f](https://github.com/mhstoday/mhs-today-apps/commit/358a98ff46a1b11cc1c2e47efed16045e73aa611))
+* **android:** sign releases with a key kept in the repository's secrets ([9346ffe](https://github.com/mhstoday/mhs-today-apps/commit/9346ffe0e047263f29dabbea033575980c95521f))
+
 ## [2.11.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.10.0...v2.11.0) (2026-12-22)
 
 
