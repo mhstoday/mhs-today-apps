@@ -6,8 +6,9 @@ on:
   pull_request:
     # Release PRs from release-please change only these files. GitHub doesn't run workflows for PRs a
     # workflow's GITHUB_TOKEN opened, so those runs never got a job and showed up as failed. The release
-    # commit is still tested by the push to main. (A PR is skipped only if every file it changes is listed.)
-    paths-ignore: [".release-please-manifest.json", "CHANGELOG.md", "version.txt"]
+    # commit is still tested by the push to main. (A PR is skipped only if every file it changes is listed;
+    # apple/project.yml holds the iPhone version number, which release-please bumps too.)
+    paths-ignore: [".release-please-manifest.json", "CHANGELOG.md", "version.txt", "apple/project.yml"]
     types: [opened, edited, synchronize, reopened]
 permissions:
   contents: read
