@@ -26,6 +26,7 @@ targets:
     sources:
       - iOS
       - Shared
+      - WidgetViews
       - Assets
     dependencies:
       - package: MhsCore
@@ -57,7 +58,7 @@ targets:
   MhsTodayWidgets:
     type: app-extension
     platform: iOS
-    sources: [Widgets, Shared]
+    sources: [Widgets, Shared, WidgetViews]
     dependencies:
       - package: MhsCore
       - sdk: WidgetKit.framework

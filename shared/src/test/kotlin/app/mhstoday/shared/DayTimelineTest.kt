@@ -40,6 +40,25 @@ class DayTimelineTest {
     }
 
     @Test
+    fun upcomingIsTheNextSchoolDayWithItsBlocks() {
+        val mode = SimpleMode(calendar, classes)
+        // a Saturday: back Monday, two days away, nothing marked now or done
+        val up = mode.upcoming(LocalDate.parse("2026-12-19"))!!
+        assertEquals(LocalDate.parse("2026-12-21"), up.day.date)
+        assertEquals("Monday", up.whenText)
+        assertEquals(2, up.daysAway)
+        assertTrue(up.rows.isNotEmpty() && up.rows.none { it.now || it.done })
+        assertTrue(up.first != null && up.first!!.lunch == null)
+        assertEquals("Tomorrow", mode.upcoming(LocalDate.parse("2026-12-20"))!!.whenText)
+        // five weekdays, never a weekend, starting today when today is a weekday
+        val week = mode.weekdays(LocalDate.parse("2026-12-19"))
+        assertEquals(5, week.size)
+        assertEquals(LocalDate.parse("2026-12-21"), week.first().first.date)
+        assertTrue(week.none { it.first.date.dayOfWeek.value >= 6 })
+        assertEquals(LocalDate.parse("2026-12-17"), mode.weekdays(LocalDate.parse("2026-12-17")).first().first.date)
+    }
+
+    @Test
     fun shortTextsUseClassNamesNotFullTitles() {
         val day = DayTimeline.build(calendar, classes, nowMs = at("2026-12-17", 10, 3))
         val st = day.entries.first().state

@@ -37,9 +37,7 @@ class SimpleWidget : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) =
         updateAll(context)
 
-    override fun onDisabled(context: Context) {
-        context.getSystemService(AlarmManager::class.java).cancel(tickIntent(context))
-    }
+    override fun onDisabled(context: Context) = updateAll(context) // drops the alarm when no widget of any kind is left
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -53,27 +51,34 @@ class SimpleWidget : AppWidgetProvider() {
         private const val TAG = "SimpleWidget"
         private const val ACTION_TICK = "app.mhstoday.phone.WIDGET_TICK"
 
-        /** Redraws every MHS Today widget, and sets the alarm for the next bell. */
+        /** Redraws every MHS Today widget (all three kinds), and sets the alarm for the next bell. */
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, SimpleWidget::class.java))
-            if (ids.isEmpty()) return
             val snap = Repo.get(context).state.value
             var nextMs: Long? = null
-            for (id in ids) {
-                val views = try {
-                    val (v, next) = build(context, snap, manager.getAppWidgetOptions(id))
-                    nextMs = next
-                    v
-                } catch (e: Exception) {
-                    // never leave a blank widget: say so, and try again at the next alarm
-                    Log.e(TAG, "couldn't draw the widget", e)
-                    nextMs = System.currentTimeMillis() + 15 * 60_000
-                    message(context, snap.widgetOptions, "MHS Today · updating…")
+            var any = false
+            val kinds = listOf<Pair<Class<*>, (Context, Snapshot, Bundle) -> Pair<RemoteViews, Long?>>>(
+                SimpleWidget::class.java to ::build,
+                ScheduleWidget::class.java to MoreWidgets::schedule,
+                WeekWidget::class.java to MoreWidgets::week,
+            )
+            for ((kind, draw) in kinds) {
+                for (id in manager.getAppWidgetIds(ComponentName(context, kind))) {
+                    any = true
+                    val views = try {
+                        val (v, next) = draw(context, snap, manager.getAppWidgetOptions(id))
+                        if (next != null) nextMs = minOf(nextMs ?: next, next)
+                        v
+                    } catch (e: Exception) {
+                        // never leave a blank widget: say so, and try again at the next alarm
+                        Log.e(TAG, "couldn't draw the widget", e)
+                        nextMs = System.currentTimeMillis() + 15 * 60_000
+                        message(context, snap.widgetOptions, "MHS Today · updating…")
+                    }
+                    manager.updateAppWidget(id, views)
                 }
-                manager.updateAppWidget(id, views)
             }
-            schedule(context, nextMs)
+            if (any) schedule(context, nextMs) else context.getSystemService(AlarmManager::class.java).cancel(tickIntent(context))
         }
 
         private val DATE = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
@@ -150,18 +155,26 @@ class SimpleWidget : AppWidgetProvider() {
                 v.setChronometer(R.id.countdown, SystemClock.elapsedRealtime(), null, false)
             }
 
-            // what's next (on days off, when school's back)
-            val next = st.nextShort ?: st.next
+            // what's next; with no more school today: when school is back, and your first class that day
+            val up = if (until == null || until <= now) day.mode.upcoming(st.now.date) else null
+            val off = until == null || until <= now
+            val next = if (off) up?.let { "Back ${if (it.daysAway == 1) "tomorrow" else it.whenText}" + (it.day.dayLetter?.let { l -> " · Day $l" } ?: "") } ?: st.next
+            else st.nextShort ?: st.next
             v.setTextViewText(R.id.next, next ?: "")
-            v.setTextColor(R.id.next, dim)
-            v.setViewVisibility(R.id.next, if (next != null && (o.next || !st.day.schoolDay) && roomy) View.VISIBLE else View.GONE)
+            v.setTextColor(R.id.next, if (off) fg else dim)
+            v.setTextViewTextSize(R.id.next, android.util.TypedValue.COMPLEX_UNIT_SP, if (off) 16f else 13f)
+            v.setViewVisibility(R.id.next, if (next != null && (off || (o.next && roomy))) View.VISIBLE else View.GONE)
+            val first = up?.first?.let { "First: ${MoreWidgets.rowName(it)} · ${day.mode.fmtTime(it.start)}" }
+            v.setTextViewText(R.id.first, first ?: "")
+            v.setTextColor(R.id.first, dim)
+            v.setViewVisibility(R.id.first, if (first != null && roomy) View.VISIBLE else View.GONE)
 
             return v to (entry.endMs ?: day.midnightMs)
         }
 
         /** The frame every state shares: the background, and a tap opens the app. */
-        private fun base(context: Context, o: Options): RemoteViews {
-            val v = RemoteViews(context.packageName, R.layout.widget_simple)
+        internal fun base(context: Context, o: Options, layout: Int = R.layout.widget_simple): RemoteViews {
+            val v = RemoteViews(context.packageName, layout)
             v.setInt(android.R.id.background, "setBackgroundResource", when (o.theme) {
                 "dark" -> R.drawable.widget_bg_dark
                 "light" -> R.drawable.widget_bg_light
@@ -175,9 +188,9 @@ class SimpleWidget : AppWidgetProvider() {
             return v
         }
 
-        private fun message(context: Context, o: Options, text: String): RemoteViews {
+        internal fun message(context: Context, o: Options, text: String): RemoteViews {
             val v = base(context, o)
-            for (id in intArrayOf(R.id.date, R.id.clockRow, R.id.countdownRow, R.id.next, R.id.dot)) v.setViewVisibility(id, View.GONE)
+            for (id in intArrayOf(R.id.date, R.id.clockRow, R.id.countdownRow, R.id.next, R.id.first, R.id.dot)) v.setViewVisibility(id, View.GONE)
             v.setTextViewText(R.id.title, text)
             v.setTextColor(R.id.title, accentColor(o.accent, o.theme).toArgb())
             return v

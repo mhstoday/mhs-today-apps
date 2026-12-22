@@ -41,6 +41,18 @@ data class SimpleState(
     val nextShort: String? = next, // for small spaces: "Next: Spanish 2 · 10:56 AM"
 )
 
+/** The next school day and its blocks: what a widget shows once today has no more school. */
+data class Upcoming(
+    val day: DayInfo,
+    val rows: List<ScheduleRow>,
+    val scheduleName: String,
+    val whenText: String, // "Tomorrow", "Monday", "Monday, Jan 4"
+    val daysAway: Int,
+) {
+    /** The first block that isn't a lunch row. */
+    val first: ScheduleRow? get() = rows.firstOrNull { it.lunch == null }
+}
+
 class SimpleMode(
     private val calendar: SchoolCalendar,
     private val classes: Map<String, SchoolClass>,
@@ -126,6 +138,28 @@ class SimpleMode(
         val whenText = if (back == day.date.plusDays(1)) "tomorrow" else if (back.toEpochDay() - day.date.toEpochDay() < 7) dayName else
             "$dayName, ${back.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} ${back.dayOfMonth}"
         return "Back $whenText" + (info.dayLetter?.let { " · Day $it" } ?: "")
+    }
+
+    /** The school day after [date] with its blocks (none marked now or done); null when the calendar has none. */
+    fun upcoming(date: LocalDate): Upcoming? {
+        val back = calendar.nextSchoolDay(date) ?: return null
+        val info = calendar.dayInfo(back)
+        val away = (back.toEpochDay() - date.toEpochDay()).toInt()
+        val dayName = back.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.US)
+        val whenText = if (away == 1) "Tomorrow" else if (away < 7) dayName else
+            "$dayName, ${back.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} ${back.dayOfMonth}"
+        return Upcoming(info, schedule(info, SchoolNow(back, -1.0), null), bell.scheduleName(info.scheduleType), whenText, away)
+    }
+
+    /** The next [count] weekdays from [date] on (today included), school or not, each with its schedule's name. */
+    fun weekdays(date: LocalDate, count: Int = 5): List<Pair<DayInfo, String>> {
+        val out = ArrayList<Pair<DayInfo, String>>()
+        var d = date
+        while (out.size < count) {
+            if (d.dayOfWeek.value < 6) calendar.dayInfo(d).let { out.add(it to if (it.schoolDay) bell.scheduleName(it.scheduleType) else "") }
+            d = d.plusDays(1)
+        }
+        return out
     }
 
     /** The day's blocks with the current one marked; lunch gets its own row after the hour it's in. */
