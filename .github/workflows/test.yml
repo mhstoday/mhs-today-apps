@@ -17,7 +17,7 @@ concurrency:
 jobs:
   android:
     # the schedule logic against the site's own 28,800 answers, then the phone and watch apps: build and lint
-    runs-on: [self-hosted, homelab]
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","homelab"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,7 +35,7 @@ jobs:
   apple-core:
     # MhsCore (the same logic in Swift) against the same answers. The apps themselves need Xcode on a Mac,
     # which the homelab doesn't have, so they are not built here.
-    runs-on: [self-hosted, homelab]
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","homelab"]') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,7 +44,7 @@ jobs:
       - run: in-container swift:6.3 'cd /src && sh apple/scripts/test-core.sh && rm -rf apple/MhsCore/.build'
   generic:
     # Owner-specific setup details (pattern-only test) and secrets (gitleaks over the full history).
-    runs-on: [self-hosted, homelab]
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","homelab"]') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -30,7 +30,7 @@ gh api -H "Accept: application/vnd.github.raw" "repos/mhstoday/mhs-today-apps/co
 adb install -r mhs-today-watch.apk
 ```
 
-Builds are signed with `debug-signing/debug.keystore` (in the repo root), so every build installs over the last one.
+Release builds are signed with the project's release key (kept in the repository's secrets), the same key as the phone app.
 It runs on Wear OS 3 and newer: Pixel Watch, Galaxy Watch 4 and newer, and other Wear OS watches.
 
 ## Sign in

@@ -2,7 +2,8 @@
 build/
 local.properties
 *.keystore
-!debug-signing/*.keystore
+*.jks
+*.p12
 .idea/
 *.iml
 .kotlin/
