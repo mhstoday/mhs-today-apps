@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.11.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.10.0...v2.11.0) (2026-12-22)
+
+
+### Features
+
+* watches show when school is back and your first class, like the phone widgets ([8b1b68b](https://github.com/mhstoday/mhs-today-apps/commit/8b1b68bff33ff2b41d6ea63707eb5628c80706e6))
+* watches show when school is back and your first class, like the phone widgets ([273adde](https://github.com/mhstoday/mhs-today-apps/commit/273addefd492ad1872089e614c9e5d9f47b02795))
+
 ## [2.10.0](https://github.com/mhstoday/mhs-today-apps/compare/v2.9.0...v2.10.0) (2026-12-22)
 
 
