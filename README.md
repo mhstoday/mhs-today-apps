@@ -31,7 +31,6 @@ wear/        the Wear OS watch app
 phone/       the Android phone app
 docs/        porting notes for other watches
 tools/       make-fixture.js: the site's own answers that shared/'s tests check against
-debug-signing/  the key every build is signed with, so new builds install over old ones
 ```
 
 `shared/` is a line-by-line port of the site's `public/js/calendar.js`, `public/js/bellSchedule.js` and the

@@ -21,10 +21,16 @@ android {
     }
 
     signingConfigs {
-        // The standard Android debug key (password "android"), kept in the repo so every build can
-        // update the app already on the watch. Not a secret: use your own key to publish it anywhere.
-        getByName("debug") {
-            storeFile = rootProject.file("debug-signing/debug.keystore")
+        // Release builds use the release key when ANDROID_KEYSTORE (+ _PASSWORD, ANDROID_KEY_ALIAS) is set:
+        // the release workflow sets it from the repository's secrets. Phone and watch must share one key.
+        // Without it (local builds) they use your own Android debug key.
+        System.getenv("ANDROID_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { path ->
+            create("release") {
+                storeFile = file(path)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
         }
     }
     buildTypes {
@@ -32,8 +38,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Sideloaded with adb, so the debug key is fine; swap in your own key to publish it.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release-please:
-    runs-on: [self-hosted, homelab]
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","homelab"]') }}
     timeout-minutes: 10
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -28,7 +28,7 @@ jobs:
   apks:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
-    runs-on: [self-hosted, homelab]
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","homelab"]') }}
     timeout-minutes: 30
     env:
       TAG: ${{ needs.release-please.outputs.tag_name }}
@@ -42,7 +42,17 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: sh tools/ci-android-sdk.sh "$RUNNER_TEMP/android-sdk"
+      - name: Release signing key (from the repository's secrets)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::ANDROID_KEYSTORE_B64 secret is missing"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
       - run: ./gradlew --no-daemon :phone:assembleRelease :phone:assemblePreview :wear:assembleRelease
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       - name: Attach the APKs to the release
         run: |
           cp phone/build/outputs/apk/release/phone-release.apk "$RUNNER_TEMP/mhs-today-phone-$TAG.apk"
@@ -50,3 +60,6 @@ jobs:
           # MHS Today (preview): sample data, installs next to the real app
           cp "$(find phone/build/outputs/apk/preview -name '*.apk' | head -1)" "$RUNNER_TEMP/mhs-today-phone-preview-$TAG.apk"
           gh release upload "$TAG" "$RUNNER_TEMP/mhs-today-phone-$TAG.apk" "$RUNNER_TEMP/mhs-today-phone-preview-$TAG.apk" "$RUNNER_TEMP/mhs-today-wear-$TAG.apk" --clobber
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
